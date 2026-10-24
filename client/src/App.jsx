@@ -21,6 +21,7 @@ import RescheduleModal from "./components/RescheduleModal";
 import ResetModal from "./components/ResetModal";
 import TopicDetailModal from "./components/TopicDetailModal";
 import NaukriProManager from "./components/NaukriProManager";
+import DailyBioRoutineHub from "./components/DailyBioRoutineHub";
 
 export default function App() {
   // Active Navigation Tab
@@ -304,6 +305,10 @@ export default function App() {
             onOpenTopicDetailModal={setDetailSlot}
             loading={loading}
           />
+        )}
+
+        {activeTab === "routine" && (
+          <DailyBioRoutineHub activeDateStr={activeDateStr} />
         )}
 
         {activeTab === "subjects" && (

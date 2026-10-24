@@ -29,6 +29,7 @@ export default function HeaderBar({
 
   const navTabs = [
     { id: "schedule", label: "Daily Timetable", icon: "fa-calendar-day" },
+    { id: "routine", label: "Daily Routine & Skincare", icon: "fa-heart-pulse", badge: "Fat Loss & Skin", badgeColor: "bg-rose-500/20 text-rose-300 border border-rose-500/40" },
     { id: "subjects", label: "Subject Vault & Doubts", icon: "fa-book-bookmark", badge: stats.doubtsCount > 0 ? stats.doubtsCount : null, badgeColor: "bg-rose-500 text-white" },
     { id: "mern", label: "MERN Dev & Projects (40%)", icon: "fa-code", badge: "40%", badgeColor: "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40" },
     { id: "naukri", label: "Naukri Pro & Calls", icon: "fa-briefcase", badge: "Fix 0-Calls", badgeColor: "bg-emerald-500 text-slate-950 font-black animate-pulse" },

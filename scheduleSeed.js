@@ -9,7 +9,7 @@ const SUBJECT_METADATA = {
     id: "arithmetic_maths",
     name: "Arithmetic Maths",
     teacher: "Tarun Pratap Singh Sir",
-    timeSlot: "3:00 PM - 4:00 PM",
+    timeSlot: "09:45 AM - 11:15 AM",
     category: "maths",
     icon: "fa-calculator",
     color: "amber",
@@ -21,7 +21,7 @@ const SUBJECT_METADATA = {
     id: "advanced_maths",
     name: "Advanced Maths",
     teacher: "Pushpendra Kr. Sharma Sir",
-    timeSlot: "6:00 PM - 7:00 PM",
+    timeSlot: "09:45 AM - 11:15 AM",
     category: "advanced_maths",
     icon: "fa-shapes",
     color: "sky",
@@ -33,7 +33,7 @@ const SUBJECT_METADATA = {
     id: "reasoning",
     name: "Reasoning",
     teacher: "Sahil Tiwari Sir",
-    timeSlot: "8:00 PM - 9:00 PM",
+    timeSlot: "11:30 AM - 01:00 PM",
     category: "reasoning",
     icon: "fa-brain",
     color: "indigo",
@@ -45,7 +45,7 @@ const SUBJECT_METADATA = {
     id: "english",
     name: "English Grammar & Vocab",
     teacher: "Bharti Ma'am",
-    timeSlot: "9:00 AM - 10:00 AM",
+    timeSlot: "05:45 AM - 06:30 AM",
     category: "english",
     icon: "fa-book-open",
     color: "rose",
@@ -57,7 +57,7 @@ const SUBJECT_METADATA = {
     id: "history",
     name: "History",
     teacher: "Arun Tanwar Sir",
-    timeSlot: "1:00 PM - 2:00 PM",
+    timeSlot: "09:45 AM - 11:15 AM",
     category: "history",
     icon: "fa-landmark",
     color: "emerald",
@@ -69,7 +69,7 @@ const SUBJECT_METADATA = {
     id: "geography",
     name: "Geography",
     teacher: "Navdeep Singh Sir",
-    timeSlot: "5:00 PM - 6:00 PM",
+    timeSlot: "11:30 AM - 01:00 PM",
     category: "geography",
     icon: "fa-earth-americas",
     color: "teal",
@@ -81,7 +81,7 @@ const SUBJECT_METADATA = {
     id: "polity",
     name: "Polity",
     teacher: "Pawan Moral Sir",
-    timeSlot: "8:00 AM - 9:00 AM",
+    timeSlot: "09:45 AM - 11:15 AM",
     category: "polity",
     icon: "fa-scale-balanced",
     color: "blue",
@@ -93,7 +93,7 @@ const SUBJECT_METADATA = {
     id: "economy",
     name: "Economy",
     teacher: "Somya Prakash Sir",
-    timeSlot: "11:00 AM - 12:00 PM",
+    timeSlot: "11:30 AM - 01:00 PM",
     category: "economy",
     icon: "fa-chart-line",
     color: "violet",
@@ -105,7 +105,7 @@ const SUBJECT_METADATA = {
     id: "general_science",
     name: "General Science (Chem/Bio/Phys)",
     teacher: "Neeraj Kumawat Sir",
-    timeSlot: "4:00 PM - 5:00 PM",
+    timeSlot: "11:30 AM - 01:00 PM",
     category: "science",
     icon: "fa-flask-vial",
     color: "fuchsia",
@@ -117,7 +117,7 @@ const SUBJECT_METADATA = {
     id: "mern_dsa",
     name: "MERN Dev & Projects (40%)",
     teacher: "Production Dev & Portfolio",
-    timeSlot: "10:00 AM & 9:30 PM",
+    timeSlot: "02:00 PM - 04:00 PM",
     category: "mern",
     icon: "fa-code",
     color: "cyan",
@@ -883,33 +883,73 @@ const PDF_TIMETABLE_ENTRIES = [
 
 /**
  * Generate full slot items with default status, isNoteTaken, understanding and note options
+ * Perfectly aligned with the 5:30 AM Circadian & Stealth Office Routine
  */
 function generateSeedSlots() {
-  return PDF_TIMETABLE_ENTRIES.map((entry, index) => {
-    const meta = SUBJECT_METADATA[entry.subjectId] || {};
-    const slotId = `slot_${entry.date}_${entry.subjectId}_${index}`;
-    return {
-      id: slotId,
-      date: entry.date,
-      originalDate: entry.date,
-      subjectId: entry.subjectId,
-      subject: meta.name || entry.subjectId,
-      teacher: meta.teacher || "Coaching Mentor",
-      timeSlot: entry.customTime || meta.timeSlot || "Scheduled Slot",
-      topic: entry.topic,
-      category: meta.category || "gov",
-      track: entry.subjectId === "mern_dsa" ? "mern" : "gov",
-      status: "scheduled", // scheduled, completed, rescheduled, cancelled
-      isNoteTaken: false,
-      understanding: "pending", // understood, partially, doubt, pending
-      notes: "",
-      rescheduledToDate: "",
-      rescheduledToTime: "",
-      rescheduledReason: "",
-      rescheduledFromDate: "",
-      isImportant: false,
-    };
+  // Group entries by date
+  const dateGroups = {};
+  PDF_TIMETABLE_ENTRIES.forEach((entry, idx) => {
+    if (!dateGroups[entry.date]) dateGroups[entry.date] = [];
+    dateGroups[entry.date].push({ ...entry, originalIndex: idx });
   });
+
+  const slots = [];
+
+  Object.keys(dateGroups).forEach((dateStr) => {
+    const entries = dateGroups[dateStr];
+    
+    // Sort / assign aligned times for the day:
+    // 1. English -> Golden Morning 05:45 AM - 06:30 AM
+    // 2. MERN -> Office Afternoon 02:00 PM - 04:00 PM
+    // 3. Other SSC subjects -> Office Morning 09:45 AM - 11:15 AM and 11:30 AM - 01:00 PM
+    let officeMorningIdx = 0;
+    const officeMorningTimes = [
+      "09:45 AM - 11:15 AM",
+      "11:30 AM - 01:00 PM",
+      "04:30 PM - 05:30 PM",
+    ];
+
+    entries.forEach((entry) => {
+      const meta = SUBJECT_METADATA[entry.subjectId] || {};
+      let assignedTime = entry.customTime;
+
+      if (!assignedTime) {
+        if (entry.subjectId === "english") {
+          assignedTime = "05:45 AM - 06:30 AM"; // Golden Morning Brahma Muhurta Slot
+        } else if (entry.subjectId === "mern_dsa") {
+          assignedTime = "02:00 PM - 04:00 PM"; // Stealth Office MERN Dev (40%)
+        } else {
+          assignedTime = officeMorningTimes[officeMorningIdx % officeMorningTimes.length] || "11:30 AM - 01:00 PM";
+          officeMorningIdx++;
+        }
+      }
+
+      const slotId = `slot_${entry.date}_${entry.subjectId}_${entry.originalIndex}`;
+      slots.push({
+        id: slotId,
+        date: entry.date,
+        originalDate: entry.date,
+        subjectId: entry.subjectId,
+        subject: meta.name || entry.subjectId,
+        teacher: meta.teacher || "Coaching Mentor",
+        timeSlot: assignedTime,
+        topic: entry.topic,
+        category: meta.category || "gov",
+        track: entry.subjectId === "mern_dsa" ? "mern" : "gov",
+        status: "scheduled",
+        isNoteTaken: false,
+        understanding: "pending",
+        notes: "",
+        rescheduledToDate: "",
+        rescheduledToTime: "",
+        rescheduledReason: "",
+        rescheduledFromDate: "",
+        isImportant: false,
+      });
+    });
+  });
+
+  return slots;
 }
 
 module.exports = {

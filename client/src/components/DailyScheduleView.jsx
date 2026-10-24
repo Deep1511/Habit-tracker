@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { SUBJECT_METADATA } from "../data/scheduleMasterData";
 import { getTopicGuidance } from "../data/topicDetailsData";
 
@@ -18,6 +18,23 @@ export default function DailyScheduleView({
   const [filter, setFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState("single"); // 'single' | 'upcoming_flow'
+  const [showRoutineSync, setShowRoutineSync] = useState(true);
+
+  // Day of week calculation (0: Sun, 6: Sat)
+  const activeDayOfWeek = useMemo(() => {
+    if (!activeDateStr) return new Date().getDay();
+    const [y, m, d] = activeDateStr.split("-").map(Number);
+    return new Date(y, m - 1, d).getDay();
+  }, [activeDateStr]);
+
+  const isSaturday = activeDayOfWeek === 6;
+  const isSunday = activeDayOfWeek === 0;
+  const defaultRoutineMode = isSaturday ? "saturday" : isSunday ? "sunday" : "weekday";
+  const [routineMode, setRoutineMode] = useState(defaultRoutineMode);
+
+  useEffect(() => {
+    setRoutineMode(defaultRoutineMode);
+  }, [defaultRoutineMode]);
 
   const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const isToday = activeDateStr === todayStr;
@@ -349,6 +366,152 @@ export default function DailyScheduleView({
         </div>
       </div>
 
+      {/* 2.5 Synchronized 24H Daily Routine & Schedule Alignment Strip */}
+      <div className="glass-panel p-4 sm:p-5 rounded-2xl border border-rose-500/30 bg-gradient-to-r from-slate-900 via-rose-950/20 to-slate-900 space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" />
+            <h3 className="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+              <i className="fa-solid fa-timeline text-rose-400"></i>
+              <span>
+                {routineMode === "saturday"
+                  ? "Saturday Builder Blueprint (Weekend Holiday Mode)"
+                  : routineMode === "sunday"
+                  ? "Sunday Champion Blueprint (Mock Test & Guilt-Free Recharge)"
+                  : "Synchronized 24H Schedule Alignment (5:30 AM – 10:00 PM)"}
+              </span>
+            </h3>
+
+            {/* Quick Mode Switcher Pills */}
+            <div className="flex items-center rounded-lg bg-black/40 p-0.5 border border-white/10 ml-1">
+              <button
+                type="button"
+                onClick={() => setRoutineMode("weekday")}
+                className={`px-2 py-0.5 rounded text-[10px] font-semibold transition-all ${
+                  routineMode === "weekday"
+                    ? "bg-indigo-600 text-white shadow-sm font-bold"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                🏢 Weekday
+              </button>
+              <button
+                type="button"
+                onClick={() => setRoutineMode("saturday")}
+                className={`px-2 py-0.5 rounded text-[10px] font-semibold transition-all ${
+                  routineMode === "saturday"
+                    ? "bg-rose-600 text-white shadow-sm font-bold"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                🚀 Saturday
+              </button>
+              <button
+                type="button"
+                onClick={() => setRoutineMode("sunday")}
+                className={`px-2 py-0.5 rounded text-[10px] font-semibold transition-all ${
+                  routineMode === "sunday"
+                    ? "bg-amber-600 text-white shadow-sm font-bold"
+                    : "text-slate-400 hover:text-white"
+                }`}
+              >
+                🏆 Sunday
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowRoutineSync(!showRoutineSync)}
+            className="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-[11px] font-semibold text-slate-300 flex items-center gap-1.5 border border-white/5 transition-all"
+          >
+            <i className={`fa-solid ${showRoutineSync ? "fa-chevron-up" : "fa-chevron-down"} text-[10px]`}></i>
+            <span>{showRoutineSync ? "Hide Routine Sync" : "Show 24H Routine Sync"}</span>
+          </button>
+        </div>
+
+        {showRoutineSync && (
+          <div className="space-y-3 pt-1">
+            <p className="text-[11px] text-slate-300/90 leading-relaxed">
+              {routineMode === "saturday"
+                ? "No office commute today! High-leverage 3-Hour Deep MERN Sprint at home (10 AM–1 PM), 10% algorithmic logic (4 PM), and Saturday Ubtan Day #3 at 7:15 PM."
+                : routineMode === "sunday"
+                ? "Champion test routine: 60-min timed SSC CGL Tier-1 Mock Test (9:30 AM) + Error Notebook, Subject Vault doubts clearance, and 100% guilt-free recharge from 1 PM onwards!"
+                : "Every class below is now scheduled inside your real-world hours: 5:45 AM Golden Slot at home, 9:45 AM & 11:30 AM SSC CGL at office desk, and 2:00 PM MERN Dev in the afternoon."}
+            </p>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1">
+              {(routineMode === "saturday"
+                ? [
+                    { time: "06:00 AM", label: "Natural Rise & Chia", icon: "fa-seedling", type: "bio", desc: "No phone in bed" },
+                    { time: "06:30 AM", label: "Morning Sun Walk (4k)", icon: "fa-person-walking", type: "bio", desc: "Soulful songs & fresh air" },
+                    { time: "08:30 AM", label: "Nutritious Breakfast", icon: "fa-mug-hot", type: "bio", desc: "Poha/Muthiya + bath" },
+                    { time: "10:00 AM", label: "💻 3H MERN Sprint", icon: "fa-code", type: "study", desc: "Uninterrupted deep code" },
+                    { time: "01:00 PM", label: "Weekend Lunch & Rest", icon: "fa-utensils", type: "bio", desc: "Home food + 20m rest" },
+                    { time: "04:00 PM", label: "10% Logic Marathon", icon: "fa-puzzle-piece", type: "study", desc: "Striver Two-Pointers drill" },
+                    { time: "06:45 PM", label: "Mandir 15m Visit", icon: "fa-hands-praying", type: "bio", desc: "Evening spiritual reset" },
+                    { time: "07:15 PM", label: "🥣 Saturday Ubtan #3", icon: "fa-spa", type: "bio", desc: "Besan 10m pack + dinner" },
+                    { time: "08:30 PM", label: "Podcast Walk (4k)", icon: "fa-headphones", type: "bio", desc: "Raj Shamani / zero urge" },
+                    { time: "10:15 PM", label: "Cold Aloe & Deep Sleep", icon: "fa-moon", type: "bio", desc: "Under-eye tap + recharge" },
+                  ]
+                : routineMode === "sunday"
+                ? [
+                    { time: "06:30 AM", label: "Morning Sun Walk (3.5k)", icon: "fa-person-walking", type: "bio", desc: "Bhajans in fresh morning air" },
+                    { time: "08:00 AM", label: "Hydration & Fuel", icon: "fa-mug-hot", type: "bio", desc: "Chia water, almonds & food" },
+                    { time: "09:30 AM", label: "📝 SSC CGL Mock Test", icon: "fa-clipboard-check", type: "study", desc: "60-min timed Tier-1 test" },
+                    { time: "10:30 AM", label: "Error Notebook (45m)", icon: "fa-book-open", type: "study", desc: "Log every mistake & weak area" },
+                    { time: "11:30 AM", label: "Clear Vault Doubts", icon: "fa-circle-question", type: "study", desc: "Resolve weekly flagged doubts" },
+                    { time: "01:00 PM", label: "🌿 100% Guilt-Free Rest!", icon: "fa-couch", type: "bio", desc: "Family, friends & relaxation" },
+                    { time: "04:00 PM", label: "Movies & Outings", icon: "fa-film", type: "bio", desc: "Zero guilt / pure recharge" },
+                    { time: "06:45 PM", label: "Mandir 15m Visit", icon: "fa-hands-praying", type: "bio", desc: "Spiritual peace & gratitude" },
+                    { time: "07:15 PM", label: "💧 Skin Rest Day", icon: "fa-spa", type: "bio", desc: "Cool water + aloe vera only" },
+                    { time: "10:00 PM", label: "Monday Readiness", icon: "fa-moon", type: "bio", desc: "Sleep early for 5:30 AM!" },
+                  ]
+                : [
+                    { time: "05:30 AM", label: "Rise & Chia Water", icon: "fa-seedling", type: "bio", desc: "No Phone in bed" },
+                    { time: "05:45 AM", label: "Golden Study (45m)", icon: "fa-brain", type: "study", desc: "English Vocab / Speed Math" },
+                    { time: "06:30 AM", label: "Sun Walk (3.5k)", icon: "fa-person-walking", type: "bio", desc: "Bhajans in morning sun" },
+                    { time: "09:45 AM", label: "Office SSC CGL 1", icon: "fa-graduation-cap", type: "study", desc: "Maths / History deep work" },
+                    { time: "11:30 AM", label: "Office SSC CGL 2", icon: "fa-book", type: "study", desc: "Reasoning / GS / PYQs" },
+                    { time: "01:00 PM", label: "Lunch & Campus Stroll", icon: "fa-utensils", type: "bio", desc: "3 Rotis + 15m walk" },
+                    { time: "02:00 PM", label: "Office MERN (40%)", icon: "fa-code", type: "study", desc: "Full-Stack Project Dev" },
+                    { time: "04:30 PM", label: "Chana + Logic Drill", icon: "fa-puzzle-piece", type: "study", desc: "No Samosas! Striver drill" },
+                    { time: "06:45 PM", label: "Mandir 15m Visit", icon: "fa-hands-praying", type: "bio", desc: "Evening spiritual anchor" },
+                    { time: "07:15 PM", label: "Kitchen Ubtan & Dinner", icon: "fa-spa", type: "bio", desc: "Besan pack + eat by 8:15" },
+                    { time: "08:30 PM", label: "Podcast Walk (3k)", icon: "fa-headphones", type: "bio", desc: "Raj Shamani / 0 porn" },
+                    { time: "10:00 PM", label: "Deep Sleep (7.5h)", icon: "fa-moon", type: "bio", desc: "Fresh 5:30 AM wake up!" },
+                  ]
+              ).map((step, sIdx) => {
+                const isStudy = step.type === "study";
+                return (
+                  <div
+                    key={sIdx}
+                    className={`p-2.5 rounded-xl border transition-all text-left relative overflow-hidden ${
+                      isStudy
+                        ? "bg-indigo-950/40 border-indigo-500/40 shadow-sm"
+                        : "bg-slate-950/60 border-white/5"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[10px] font-mono mb-1">
+                      <span className={isStudy ? "text-indigo-300 font-bold" : "text-slate-400"}>
+                        {step.time}
+                      </span>
+                      <i className={`fa-solid ${step.icon} ${isStudy ? "text-indigo-400" : "text-rose-400"}`}></i>
+                    </div>
+                    <div className="text-xs font-bold text-white truncate">
+                      {step.label}
+                    </div>
+                    <div className="text-[10px] text-slate-400 truncate mt-0.5">
+                      {step.desc}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* 3. Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         {/* Filter Pills */}
@@ -396,19 +559,91 @@ export default function DailyScheduleView({
             <p className="text-xs">Loading timetable slots...</p>
           </div>
         ) : filteredSlots.length === 0 ? (
-          <div className="glass-panel p-10 text-center space-y-3 border-dashed border-white/15">
-            <div className="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center text-slate-400 mx-auto">
-              <i className="fa-solid fa-mug-hot text-xl"></i>
+          slots.length === 0 && isSaturday ? (
+            <div className="glass-panel p-6 sm:p-8 text-center space-y-4 border border-rose-500/30 bg-gradient-to-b from-slate-900 to-rose-950/20 rounded-3xl shadow-xl">
+              <div className="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 mx-auto shadow-lg shadow-rose-500/10">
+                <i className="fa-solid fa-laptop-code text-2xl"></i>
+              </div>
+              <div className="space-y-1">
+                <span className="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold border border-rose-500/40 uppercase tracking-wider">
+                  Weekend Holiday • The Builder Day
+                </span>
+                <h3 className="text-lg sm:text-xl font-bold text-white pt-1">
+                  Saturday Deep MERN Sprint & Algorithm Logic
+                </h3>
+                <p className="text-xs text-slate-300 max-w-lg mx-auto leading-relaxed">
+                  Zero office commute today! Your coaching batch reserves Saturdays for project execution. Dive into your 3-Hour MERN sprint, conquer Striver's logic drills, and unwind with your Saturday Ubtan ritual.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl mx-auto pt-2 text-left">
+                <div className="p-3 rounded-xl bg-slate-950/80 border border-rose-500/30 space-y-1">
+                  <span className="text-[10px] text-rose-300 font-mono font-bold block">10:00 AM – 1:00 PM</span>
+                  <span className="text-xs font-bold text-white block">💻 3H MERN Project Sprint</span>
+                  <span className="text-[11px] text-slate-400 block">Auth, APIs, UI & GitHub commit</span>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950/80 border border-indigo-500/30 space-y-1">
+                  <span className="text-[10px] text-indigo-300 font-mono font-bold block">04:00 PM – 5:30 PM</span>
+                  <span className="text-xs font-bold text-white block">🧩 10% Logic Marathon</span>
+                  <span className="text-[11px] text-slate-400 block">Striver A2Z Two-Pointers drill</span>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950/80 border border-pink-500/30 space-y-1">
+                  <span className="text-[10px] text-pink-300 font-mono font-bold block">07:15 PM – 7:45 PM</span>
+                  <span className="text-xs font-bold text-white block">🥣 Saturday Ubtan Day #3</span>
+                  <span className="text-[11px] text-slate-400 block">10-min Besan pack + cool rinse</span>
+                </div>
+              </div>
             </div>
-            <h3 className="text-sm font-semibold text-white">
-              {slots.length === 0 ? "No Batch Classes Scheduled for this Day" : "No classes match your filter"}
-            </h3>
-            <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
-              {slots.length === 0
-                ? "This is a designated self-study / mock preparation window. Check tomorrow's schedule below or jump to the next coaching batch day!"
-                : "Try switching the filter above or clearing the search query."}
-            </p>
-          </div>
+          ) : slots.length === 0 && isSunday ? (
+            <div className="glass-panel p-6 sm:p-8 text-center space-y-4 border border-amber-500/30 bg-gradient-to-b from-slate-900 to-amber-950/20 rounded-3xl shadow-xl">
+              <div className="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 mx-auto shadow-lg shadow-amber-500/10">
+                <i className="fa-solid fa-trophy text-2xl"></i>
+              </div>
+              <div className="space-y-1">
+                <span className="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-500/40 uppercase tracking-wider">
+                  Weekend Holiday • Champion Test Day
+                </span>
+                <h3 className="text-lg sm:text-xl font-bold text-white pt-1">
+                  Sunday Mock Test & 100% Guilt-Free Recharge
+                </h3>
+                <p className="text-xs text-slate-300 max-w-lg mx-auto leading-relaxed">
+                  Sunday is your exam simulation ritual: 60-minute Full-Length SSC CGL Tier-1 Mock Test + 45-minute error review in your Error Notebook. Once done, enjoy 100% guilt-free family time and rest from 1:00 PM onwards!
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl mx-auto pt-2 text-left">
+                <div className="p-3 rounded-xl bg-slate-950/80 border border-amber-500/30 space-y-1">
+                  <span className="text-[10px] text-amber-300 font-mono font-bold block">09:30 AM – 11:30 AM</span>
+                  <span className="text-xs font-bold text-white block">📝 Full Tier-1 Mock Test</span>
+                  <span className="text-[11px] text-slate-400 block">60m timed test + error review</span>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950/80 border border-indigo-500/30 space-y-1">
+                  <span className="text-[10px] text-indigo-300 font-mono font-bold block">11:30 AM – 1:00 PM</span>
+                  <span className="text-xs font-bold text-white block">❓ Clear Vault Doubts</span>
+                  <span className="text-[11px] text-slate-400 block">Resolve weekly flagged questions</span>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-950/80 border border-emerald-500/30 space-y-1">
+                  <span className="text-[10px] text-emerald-300 font-mono font-bold block">01:00 PM Onwards</span>
+                  <span className="text-xs font-bold text-white block">🌿 100% Guilt-Free Rest</span>
+                  <span className="text-[11px] text-slate-400 block">Movies, family & complete recharge</span>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="glass-panel p-10 text-center space-y-3 border-dashed border-white/15">
+              <div className="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center text-slate-400 mx-auto">
+                <i className="fa-solid fa-mug-hot text-xl"></i>
+              </div>
+              <h3 className="text-sm font-semibold text-white">
+                {slots.length === 0 ? "No Batch Classes Scheduled for this Day" : "No classes match your filter"}
+              </h3>
+              <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+                {slots.length === 0
+                  ? "This is a designated self-study / mock preparation window. Check tomorrow's schedule below or jump to the next coaching batch day!"
+                  : "Try switching the filter above or clearing the search query."}
+              </p>
+            </div>
+          )
         ) : (
           <div className="grid grid-cols-1 gap-3.5">
             {filteredSlots.map((slot) => renderSlotCard(slot))}
