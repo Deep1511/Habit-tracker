@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { formatLocalDate, addDaysToDateStr } from "../utils/dateUtils";
 
 export default function RescheduleModal({
   isOpen,
@@ -13,10 +14,9 @@ export default function RescheduleModal({
 
   useEffect(() => {
     if (slot) {
-      // Default new date to tomorrow or current slot date
-      const d = new Date();
-      d.setDate(d.getDate() + 1);
-      const tomorrowStr = d.toISOString().slice(0, 10);
+      // Default new date to tomorrow or current slot date safely
+      const todayStr = formatLocalDate(new Date());
+      const tomorrowStr = addDaysToDateStr(todayStr, 1);
       setNewDate(slot.rescheduledToDate || tomorrowStr);
       setNewTime(slot.rescheduledToTime || slot.timeSlot || "");
       setReason(slot.rescheduledReason || "Shifted / Busy on scheduled date");
@@ -26,9 +26,8 @@ export default function RescheduleModal({
   if (!isOpen || !slot) return null;
 
   const handleQuickShift = (daysToAdd) => {
-    const d = new Date();
-    d.setDate(d.getDate() + daysToAdd);
-    setNewDate(d.toISOString().slice(0, 10));
+    const baseDate = slot.date || formatLocalDate(new Date());
+    setNewDate(addDaysToDateStr(baseDate, daysToAdd));
   };
 
   const handleSubmit = (e) => {

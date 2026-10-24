@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { fmtDate } from "../scheduleData";
+import { addDaysToDateStr } from "../utils/dateUtils";
 
 export default function BedtimeSummaryModal({
   isOpen,
@@ -121,10 +122,8 @@ export default function BedtimeSummaryModal({
     const goalText = tomorrowGoal.trim();
     localStorage.setItem(`tomorrow_goal_${dateStr}`, goalText);
 
-    // Also calculate tomorrow's date string
-    const d = new Date(dateStr);
-    d.setDate(d.getDate() + 1);
-    const tomorrowStr = d.toISOString().slice(0, 10);
+    // Also calculate tomorrow's date string safely
+    const tomorrowStr = addDaysToDateStr(dateStr, 1);
     localStorage.setItem(`today_mission_${tomorrowStr}`, goalText);
     localStorage.setItem(`today_mission_${dateStr}`, goalText);
 
