@@ -186,3 +186,73 @@ export async function updateMernTracker(subjects) {
     body: JSON.stringify({ subjects }),
   });
 }
+
+// ── Master Schedule & Subject Tracker APIs ─────────────────────
+
+export async function fetchSchedule(params = {}) {
+  const query = new URLSearchParams(params).toString();
+  const endpoint = `/schedule${query ? `?${query}` : ""}`;
+  return request(endpoint, {}, `schedule_${query}`);
+}
+
+export async function fetchDaySchedule(date) {
+  return request(`/schedule/day/${date}`, {}, `schedule_day_${date}`);
+}
+
+export async function updateScheduleSlot(slotId, updateData) {
+  return request(`/schedule/slot/${slotId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(updateData),
+  });
+}
+
+export async function rescheduleSlotApi(slotId, newDate, newTime = "", reason = "") {
+  return request("/schedule/reschedule", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ slotId, newDate, newTime, reason }),
+  });
+}
+
+export async function revertRescheduleApi(slotId) {
+  return request("/schedule/revert-reschedule", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ slotId }),
+  });
+}
+
+export async function resetAllScheduleApi(fromDate = "2026-10-24") {
+  if (typeof window !== "undefined") {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith("ht_cache_"))
+      .forEach((k) => localStorage.removeItem(k));
+  }
+  return request("/schedule/reset-all", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ fromDate }),
+  });
+}
+
+export async function fetchSubjectsSummary() {
+  return request("/subjects/summary", {}, "subjects_summary");
+}
+
+export async function addCustomTopicApi(topicData) {
+  return request("/subjects/topic", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(topicData),
+  });
+}
+
+export async function updateCustomTopicApi(id, topicData) {
+  return request(`/subjects/topic/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(topicData),
+  });
+}
+

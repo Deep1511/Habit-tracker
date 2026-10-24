@@ -624,45 +624,336 @@ app.delete("/api/exam-tracker", async (req, res) => {
   }
 });
 
-// ── MERN & DSA Curriculum Tracker Routes ──────────────────────
+// ── Study Slot & New Schedule Models ─────────────────────────
 
-app.get("/api/mern-tracker", async (req, res) => {
+const { SUBJECT_METADATA, generateSeedSlots } = require("./scheduleSeed");
+
+const StudySlotSchema = new mongoose.Schema({
+  id: { type: String, required: true, unique: true },
+  date: { type: String, required: true }, // current assigned date YYYY-MM-DD
+  originalDate: { type: String, required: true },
+  subjectId: { type: String, required: true },
+  subject: { type: String, required: true },
+  teacher: { type: String, default: "" },
+  timeSlot: { type: String, default: "" },
+  topic: { type: String, required: true },
+  category: { type: String, default: "gov" },
+  track: { type: String, default: "gov" }, // 'gov' | 'mern'
+  status: { type: String, default: "scheduled" }, // 'scheduled' | 'completed' | 'rescheduled' | 'cancelled'
+  isNoteTaken: { type: Boolean, default: false },
+  understanding: { type: String, default: "pending" }, // 'understood' | 'partially' | 'doubt' | 'pending'
+  notes: { type: String, default: "" },
+  rescheduledToDate: { type: String, default: "" },
+  rescheduledToTime: { type: String, default: "" },
+  rescheduledReason: { type: String, default: "" },
+  rescheduledFromDate: { type: String, default: "" },
+  isImportant: { type: Boolean, default: false },
+  updatedAt: { type: Date, default: Date.now },
+});
+const StudySlot = mongoose.model("StudySlot", StudySlotSchema);
+
+const CustomTopicSchema = new mongoose.Schema({
+  id: { type: String, required: true, unique: true },
+  subjectId: { type: String, required: true },
+  topic: { type: String, required: true },
+  teacher: { type: String, default: "" },
+  date: { type: String, default: "" },
+  understanding: { type: String, default: "pending" }, // understood, partially, doubt, pending
+  isNoteTaken: { type: Boolean, default: false },
+  notes: { type: String, default: "" },
+  status: { type: String, default: "scheduled" },
+  createdAt: { type: Date, default: Date.now },
+});
+const CustomTopic = mongoose.model("CustomTopic", CustomTopicSchema);
+
+// Auto-seed helper
+let isSeeding = false;
+async function ensureScheduleSeeded() {
+  if (isSeeding) return;
+  isSeeding = true;
   try {
-    let tracker = await MernTracker.findOne({ key: "main" });
-    if (!tracker) {
-      tracker = await MernTracker.create({
-        key: "main",
-        subjects: DEFAULT_MERN_SUBJECTS,
-      });
+    const count = await StudySlot.countDocuments();
+    if (count === 0) {
+      const defaultSlots = generateSeedSlots();
+      await StudySlot.insertMany(defaultSlots, { ordered: false });
+      console.log(`✅ Seeded ${defaultSlots.length} schedule slots from PDF Study Plan`);
     }
-    res.json(tracker);
+  } catch (err) {
+    console.warn("Seed note:", err.message);
+  } finally {
+    isSeeding = false;
+  }
+}
+
+
+// ── Schedule & Reschedule API Routes ─────────────────────────
+
+// Get all schedule slots (with optional ?date=YYYY-MM-DD or ?startDate & ?endDate)
+app.get("/api/schedule", async (req, res) => {
+  try {
+    await ensureScheduleSeeded();
+    const { date, startDate, endDate, subjectId, status } = req.query;
+    const filter = {};
+    if (date) filter.date = date;
+    if (startDate && endDate) filter.date = { $gte: startDate, $lte: endDate };
+    else if (startDate) filter.date = { $gte: startDate };
+    if (subjectId) filter.subjectId = subjectId;
+    if (status) filter.status = status;
+
+    const slots = await StudySlot.find(filter).sort({ date: 1, timeSlot: 1 });
+    res.json(slots);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-app.put("/api/mern-tracker", async (req, res) => {
+// Get slots for single day
+app.get("/api/schedule/day/:date", async (req, res) => {
   try {
-    const { subjects } = req.body;
-    const tracker = await MernTracker.findOneAndUpdate(
-      { key: "main" },
-      { subjects: subjects || [] },
-      { new: true, upsert: true },
+    await ensureScheduleSeeded();
+    const slots = await StudySlot.find({ date: req.params.date }).sort({ timeSlot: 1 });
+    res.json(slots);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Update single slot (status, isNoteTaken, understanding, notes, isImportant)
+app.put("/api/schedule/slot/:id", async (req, res) => {
+  try {
+    const { status, isNoteTaken, understanding, notes, isImportant, date } = req.body;
+    const updateData = { updatedAt: new Date() };
+    if (status !== undefined) updateData.status = status;
+    if (isNoteTaken !== undefined) updateData.isNoteTaken = isNoteTaken;
+    if (understanding !== undefined) updateData.understanding = understanding;
+    if (notes !== undefined) updateData.notes = notes;
+    if (isImportant !== undefined) updateData.isImportant = isImportant;
+    if (date !== undefined) updateData.date = date;
+
+    const updated = await StudySlot.findOneAndUpdate(
+      { id: req.params.id },
+      { $set: updateData },
+      { new: true }
     );
-    res.json(tracker);
+    if (!updated) return res.status(404).json({ error: "Slot not found" });
+    res.json(updated);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-app.delete("/api/mern-tracker", async (req, res) => {
+// Reschedule slot: changes date/time, marks as rescheduled, records original date
+app.post("/api/schedule/reschedule", async (req, res) => {
   try {
-    await MernTracker.deleteMany({});
-    res.json({ message: "MERN tracker reset" });
+    const { slotId, newDate, newTime, reason } = req.body;
+    if (!slotId || !newDate) {
+      return res.status(400).json({ error: "slotId and newDate are required" });
+    }
+
+    const slot = await StudySlot.findOne({ id: slotId });
+    if (!slot) return res.status(404).json({ error: "Slot not found" });
+
+    const originalDate = slot.originalDate || slot.date;
+    const oldDate = slot.date;
+
+    slot.status = "rescheduled";
+    slot.rescheduledToDate = newDate;
+    slot.rescheduledToTime = newTime || slot.timeSlot;
+    slot.rescheduledReason = reason || "Postponed / Rescheduled";
+    slot.rescheduledFromDate = oldDate;
+    slot.date = newDate;
+    if (newTime) slot.timeSlot = newTime;
+    slot.updatedAt = new Date();
+
+    await slot.save();
+    res.json({ message: "Slot rescheduled successfully", slot });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
+
+// Revert rescheduled slot back to original date
+app.post("/api/schedule/revert-reschedule", async (req, res) => {
+  try {
+    const { slotId } = req.body;
+    const slot = await StudySlot.findOne({ id: slotId });
+    if (!slot) return res.status(404).json({ error: "Slot not found" });
+
+    slot.date = slot.originalDate;
+    slot.status = "scheduled";
+    slot.rescheduledToDate = "";
+    slot.rescheduledToTime = "";
+    slot.rescheduledReason = "";
+    slot.rescheduledFromDate = "";
+    slot.updatedAt = new Date();
+
+    await slot.save();
+    res.json({ message: "Slot reverted to original date", slot });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Reset past data and start fresh from today (default 2026-10-24)
+app.post("/api/schedule/reset-all", async (req, res) => {
+  try {
+    const fromDate = req.body.fromDate || "2026-10-24";
+    
+    // 1. Wipe past habits before fromDate or wipe all habits if requested
+    await HabitDay.deleteMany({});
+    
+    // 2. Wipe study slots and re-seed
+    await StudySlot.deleteMany({});
+    await CustomTopic.deleteMany({});
+    
+    const freshSlots = generateSeedSlots();
+    await StudySlot.insertMany(freshSlots);
+
+    // 3. Update settings start date to today
+    await Settings.findOneAndUpdate(
+      { key: "main" },
+      { startDate: fromDate, targetDate: "2027-03-24", birthdayDate: "2027-03-24" },
+      { upsert: true, new: true }
+    );
+
+    res.json({
+      message: `System reset fresh from ${fromDate}. All past data wiped and full PDF timetable initialized!`,
+      totalSlots: freshSlots.length,
+      startDate: fromDate,
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ── Subject-Wise Tracker & Doubt Vault Routes ────────────────
+
+// Get summary for all subjects (total, completed, doubts, notes taken)
+app.get("/api/subjects/summary", async (req, res) => {
+  try {
+    await ensureScheduleSeeded();
+    const allSlots = await StudySlot.find({});
+    const customTopics = await CustomTopic.find({});
+
+    const summaryMap = {};
+    for (const [key, meta] of Object.entries(SUBJECT_METADATA)) {
+      summaryMap[key] = {
+        subjectId: key,
+        name: meta.name,
+        teacher: meta.teacher,
+        timeSlot: meta.timeSlot,
+        category: meta.category,
+        icon: meta.icon,
+        color: meta.color,
+        bgGradient: meta.bgGradient,
+        accentBorder: meta.accentBorder,
+        badgeColor: meta.badgeColor,
+        totalTopics: 0,
+        completedCount: 0,
+        notesTakenCount: 0,
+        doubtsCount: 0,
+        rescheduledCount: 0,
+        topics: [],
+      };
+    }
+
+    allSlots.forEach((slot) => {
+      const sId = slot.subjectId;
+      if (!summaryMap[sId]) {
+        summaryMap[sId] = {
+          subjectId: sId,
+          name: slot.subject,
+          teacher: slot.teacher,
+          timeSlot: slot.timeSlot,
+          category: slot.category,
+          totalTopics: 0,
+          completedCount: 0,
+          notesTakenCount: 0,
+          doubtsCount: 0,
+          rescheduledCount: 0,
+          topics: [],
+        };
+      }
+      const s = summaryMap[sId];
+      s.totalTopics++;
+      if (slot.status === "completed") s.completedCount++;
+      if (slot.isNoteTaken) s.notesTakenCount++;
+      if (slot.understanding === "doubt") s.doubtsCount++;
+      if (slot.status === "rescheduled") s.rescheduledCount++;
+      s.topics.push(slot);
+    });
+
+    customTopics.forEach((ct) => {
+      const sId = ct.subjectId;
+      if (summaryMap[sId]) {
+        const s = summaryMap[sId];
+        s.totalTopics++;
+        if (ct.status === "completed") s.completedCount++;
+        if (ct.isNoteTaken) s.notesTakenCount++;
+        if (ct.understanding === "doubt") s.doubtsCount++;
+        s.topics.push({
+          id: ct.id,
+          date: ct.date || "Custom",
+          originalDate: ct.date || "Custom",
+          subjectId: ct.subjectId,
+          subject: s.name,
+          teacher: ct.teacher || s.teacher,
+          timeSlot: s.timeSlot,
+          topic: ct.topic,
+          status: ct.status,
+          isNoteTaken: ct.isNoteTaken,
+          understanding: ct.understanding,
+          notes: ct.notes,
+          isCustom: true,
+        });
+      }
+    });
+
+    res.json(Object.values(summaryMap));
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Add custom topic or doubt to a subject
+app.post("/api/subjects/topic", async (req, res) => {
+  try {
+    const { subjectId, topic, notes, understanding, isNoteTaken, date } = req.body;
+    if (!subjectId || !topic) {
+      return res.status(400).json({ error: "subjectId and topic are required" });
+    }
+    const newTopic = await CustomTopic.create({
+      id: `custom_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      subjectId,
+      topic,
+      notes: notes || "",
+      understanding: understanding || "pending",
+      isNoteTaken: !!isNoteTaken,
+      date: date || new Date().toISOString().slice(0, 10),
+      status: "scheduled",
+    });
+    res.json(newTopic);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Update custom topic
+app.put("/api/subjects/topic/:id", async (req, res) => {
+  try {
+    const { topic, notes, understanding, isNoteTaken, status } = req.body;
+    const updated = await CustomTopic.findOneAndUpdate(
+      { id: req.params.id },
+      { $set: { topic, notes, understanding, isNoteTaken, status } },
+      { new: true }
+    );
+    if (!updated) return res.status(404).json({ error: "Topic not found" });
+    res.json(updated);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 
 // ── Error Handler ────────────────────────────────────────────
 
@@ -673,6 +964,13 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   console.error("❌ Server error:", err.message);
   res.status(500).json({ error: err.message });
+});
+
+process.on("unhandledRejection", (err) => {
+  console.error("⚠️ Unhandled rejection:", err?.message || err);
+});
+process.on("uncaughtException", (err) => {
+  console.error("⚠️ Uncaught exception:", err?.message || err);
 });
 
 // ── Start Server ─────────────────────────────────────────────
@@ -687,8 +985,9 @@ if (!MONGO_URI) {
 
 mongoose
   .connect(MONGO_URI)
-  .then(() => {
+  .then(async () => {
     console.log("✅ Connected to MongoDB");
+    await ensureScheduleSeeded();
     console.log(`🚀 Server running on port ${PORT}\n`);
     app.listen(PORT);
   })
@@ -696,3 +995,4 @@ mongoose
     console.error("❌ MongoDB connection error:", err.message);
     process.exit(1);
   });
+
