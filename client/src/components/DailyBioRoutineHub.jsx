@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { formatLocalDate } from "../utils/dateUtils";
 
 export default function DailyBioRoutineHub({ activeDateStr }) {
   const [activeSubTab, setActiveSubTab] = useState("all");
@@ -7,11 +8,11 @@ export default function DailyBioRoutineHub({ activeDateStr }) {
   const [showUrgeModal, setShowUrgeModal] = useState(false);
   const [waterGlasses, setWaterGlasses] = useState(0);
 
-  // Compute active day of week (0: Sun, 6: Sat)
+  // Compute active day of week safely at noon (0: Sun, 6: Sat)
   const dayOfWeek = useMemo(() => {
     if (!activeDateStr) return new Date().getDay();
     const [y, m, d] = activeDateStr.split("-").map(Number);
-    return new Date(y, m - 1, d).getDay();
+    return new Date(y, m - 1, d, 12, 0, 0).getDay();
   }, [activeDateStr]);
 
   const defaultScheduleMode = dayOfWeek === 6 ? "saturday" : dayOfWeek === 0 ? "sunday" : "weekday";
@@ -24,7 +25,7 @@ export default function DailyBioRoutineHub({ activeDateStr }) {
   const isUbtanDay = dayOfWeek === 1 || dayOfWeek === 3 || dayOfWeek === 6; // Mon, Wed, Sat
 
   // Daily Habits state backed by localStorage
-  const storageKey = `daily_bio_habits_${activeDateStr || new Date().toISOString().slice(0, 10)}`;
+  const storageKey = `daily_bio_habits_${activeDateStr || formatLocalDate(new Date())}`;
   const [habits, setHabits] = useState(() => {
     try {
       const saved = localStorage.getItem(storageKey);

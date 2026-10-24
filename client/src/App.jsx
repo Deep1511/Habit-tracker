@@ -11,6 +11,7 @@ import {
   setLocalCache,
 } from "./api";
 import { SUBJECT_METADATA } from "./data/scheduleMasterData";
+import { formatLocalDate } from "./utils/dateUtils";
 import HeaderBar from "./components/HeaderBar";
 import DailyScheduleView from "./components/DailyScheduleView";
 import SubjectVaultView from "./components/SubjectVaultView";
@@ -27,8 +28,8 @@ export default function App() {
   // Active Navigation Tab
   const [activeTab, setActiveTab] = useState("schedule");
 
-  // Today Date Benchmark (2026-10-24)
-  const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  // Timezone-safe Today Date Benchmark (e.g. 2026-10-24)
+  const todayStr = useMemo(() => formatLocalDate(new Date()), []);
   const [activeDateStr, setActiveDateStr] = useState(todayStr);
 
   // Core Data States

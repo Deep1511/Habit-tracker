@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { SUBJECT_METADATA } from "../data/scheduleMasterData";
 import { getTopicGuidance } from "../data/topicDetailsData";
+import { formatLocalDate, addDaysToDateStr, formatDayName } from "../utils/dateUtils";
 
 export default function DailyScheduleView({
   slots = [],
@@ -24,7 +25,7 @@ export default function DailyScheduleView({
   const activeDayOfWeek = useMemo(() => {
     if (!activeDateStr) return new Date().getDay();
     const [y, m, d] = activeDateStr.split("-").map(Number);
-    return new Date(y, m - 1, d).getDay();
+    return new Date(y, m - 1, d, 12, 0, 0).getDay();
   }, [activeDateStr]);
 
   const isSaturday = activeDayOfWeek === 6;
@@ -36,47 +37,35 @@ export default function DailyScheduleView({
     setRoutineMode(defaultRoutineMode);
   }, [defaultRoutineMode]);
 
-  const todayStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  // Timezone-safe today string (local YYYY-MM-DD, e.g. 2026-10-24)
+  const todayStr = useMemo(() => formatLocalDate(new Date()), []);
   const isToday = activeDateStr === todayStr;
 
-  // Quick navigation helper
+  // Timezone-safe actual tomorrow string (e.g. 2026-10-25)
+  const actualTomorrowStr = useMemo(() => addDaysToDateStr(todayStr, 1), [todayStr]);
+  const isTomorrowSelected = activeDateStr === actualTomorrowStr;
+
+  // Quick navigation helper (shifts active date by offset days safely)
   const shiftDate = (offset) => {
-    const [y, m, d] = activeDateStr.split("-").map(Number);
-    const date = new Date(y, m - 1, d);
-    date.setDate(date.getDate() + offset);
-    const nextStr = date.toISOString().slice(0, 10);
+    const nextStr = addDaysToDateStr(activeDateStr, offset);
     onDateChange(nextStr);
   };
 
-  // Day Name calculation
+  // Day Name calculation (e.g. "Saturday, Oct 24, 2026")
   const dayName = useMemo(() => {
-    try {
-      const [y, m, d] = activeDateStr.split("-").map(Number);
-      const date = new Date(y, m - 1, d);
-      return date.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric" });
-    } catch (e) {
-      return activeDateStr;
-    }
+    return formatDayName(activeDateStr);
   }, [activeDateStr]);
 
-  // Tomorrow string and next days
-  const tomorrowStr = useMemo(() => {
-    const [y, m, d] = activeDateStr.split("-").map(Number);
-    const date = new Date(y, m - 1, d);
-    date.setDate(date.getDate() + 1);
-    return date.toISOString().slice(0, 10);
-  }, [activeDateStr]);
+  // Next day relative to the currently active date (for lookahead preview)
+  const nextDayStr = useMemo(() => addDaysToDateStr(activeDateStr, 1), [activeDateStr]);
+  const nextDayName = useMemo(() => {
+    return formatDayName(nextDayStr);
+  }, [nextDayStr]);
 
-  const tomorrowDayName = useMemo(() => {
-    const [y, m, d] = tomorrowStr.split("-").map(Number);
-    const date = new Date(y, m - 1, d);
-    return date.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
-  }, [tomorrowStr]);
-
-  // Slots for tomorrow
-  const tomorrowSlots = useMemo(() => {
-    return allSlots.filter((s) => s.date === tomorrowStr);
-  }, [allSlots, tomorrowStr]);
+  // Slots for the upcoming next day
+  const nextDaySlots = useMemo(() => {
+    return allSlots.filter((s) => s.date === nextDayStr);
+  }, [allSlots, nextDayStr]);
 
   // Find the next upcoming heavy batch day (with >= 3 classes) after activeDate
   const nextMajorBatchDay = useMemo(() => {
@@ -89,9 +78,7 @@ export default function DailyScheduleView({
     const majorDate = Object.keys(datesMap).sort().find((d) => datesMap[d] >= 3);
     if (!majorDate) return null;
 
-    const [y, m, d] = majorDate.split("-").map(Number);
-    const dateObj = new Date(y, m - 1, d);
-    const formatted = dateObj.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+    const formatted = formatDayName(majorDate);
     const slotsList = allSlots.filter((s) => s.date === majorDate);
 
     return {
@@ -102,17 +89,14 @@ export default function DailyScheduleView({
     };
   }, [allSlots, activeDateStr]);
 
-  // Next 7 Days Quick Strip from today
+  // Next 7 Days Quick Strip from today (timezone-safe)
   const next7Days = useMemo(() => {
     const days = [];
-    const base = new Date();
     for (let i = 0; i < 7; i++) {
-      const d = new Date(base);
-      d.setDate(d.getDate() + i);
-      const ds = d.toISOString().slice(0, 10);
+      const ds = addDaysToDateStr(todayStr, i);
       const count = allSlots.filter((s) => s.date === ds).length;
-      const dayShort = d.toLocaleDateString("en-US", { weekday: "short" });
-      const dayNum = d.toLocaleDateString("en-US", { day: "numeric", month: "short" });
+      const dayShort = formatDayName(ds, { weekday: "short" });
+      const dayNum = formatDayName(ds, { day: "numeric", month: "short" });
       days.push({
         date: ds,
         dayShort,
@@ -122,17 +106,14 @@ export default function DailyScheduleView({
       });
     }
     return days;
-  }, [allSlots]);
+  }, [allSlots, todayStr]);
 
   // Multi-day flow (Today, Tomorrow, Day+2)
   const threeDaysFlow = useMemo(() => {
     const dates = [];
-    const [y, m, d] = activeDateStr.split("-").map(Number);
     for (let i = 0; i < 3; i++) {
-      const cur = new Date(y, m - 1, d);
-      cur.setDate(cur.getDate() + i);
-      const ds = cur.toISOString().slice(0, 10);
-      const formatted = cur.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+      const ds = addDaysToDateStr(activeDateStr, i);
+      const formatted = formatDayName(ds);
       const daySlotList = allSlots.filter((s) => s.date === ds);
       dates.push({
         date: ds,
@@ -283,9 +264,9 @@ export default function DailyScheduleView({
           </button>
 
           <button
-            onClick={() => shiftDate(1)}
+            onClick={() => onDateChange(actualTomorrowStr)}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-              activeDateStr === tomorrowStr
+              isTomorrowSelected
                 ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
                 : "bg-slate-800/80 border border-white/10 text-slate-300 hover:bg-slate-700 hover:text-white"
             }`}
@@ -698,37 +679,40 @@ export default function DailyScheduleView({
       )}
 
       {/* 5. 🌅 NEXT DAY & UPCOMING BATCH PREVIEW SECTION */}
-      <div className="glass-panel p-4 sm:p-5 bg-gradient-to-r from-slate-900 via-indigo-950/20 to-slate-900 border border-indigo-500/20 space-y-4">
+      <div className="glass-panel p-4 sm:p-5 bg-gradient-to-r from-slate-900 via-indigo-950/20 to-slate-900 border border-cyan-500/30 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 uppercase tracking-wider">
+                Advance Lookahead (Preview Only)
+              </span>
               <h3 className="text-sm sm:text-base font-bold text-white tracking-tight flex items-center gap-2">
-                <span>Tomorrow's Schedule:</span>
-                <span className="text-cyan-300 font-mono">{tomorrowDayName}</span>
+                <span>Next Day:</span>
+                <span className="text-cyan-300 font-mono">{nextDayName}</span>
               </h3>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              {tomorrowSlots.length > 0
-                ? `${tomorrowSlots.length} session(s) scheduled for tomorrow. Here is what is coming up next:`
-                : "No batch classes scheduled tomorrow (Sunday Self-Study & Mock prep)."}
+            <p className="text-xs text-slate-400 mt-1">
+              {nextDaySlots.length > 0
+                ? `${nextDaySlots.length} lecture(s) queued for ${nextDayName}. This advance preview allows you to sleep with peace of mind knowing what is next:`
+                : `No batch classes scheduled for ${nextDayName} (Designated Mock Test & Self-Study day).`}
             </p>
           </div>
 
           <button
             type="button"
-            onClick={() => onDateChange(tomorrowStr)}
-            className="px-3.5 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/30 text-xs font-semibold flex items-center gap-1.5 transition-all w-fit"
+            onClick={() => onDateChange(nextDayStr)}
+            className="px-3.5 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/30 text-xs font-semibold flex items-center gap-1.5 transition-all w-fit"
           >
-            <span>Open Tomorrow's Timetable</span>
+            <span>Jump to {nextDayName}</span>
             <i className="fa-solid fa-arrow-right text-[10px]"></i>
           </button>
         </div>
 
-        {/* Tomorrow Slots Preview */}
-        {tomorrowSlots.length > 0 ? (
+        {/* Next Day Slots Preview */}
+        {nextDaySlots.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            {tomorrowSlots.map((ts) => {
+            {nextDaySlots.map((ts) => {
               const meta = SUBJECT_METADATA[ts.subjectId] || {};
               const tsGuidance = getTopicGuidance(ts.topic, ts.subject, ts.teacher);
               return (
@@ -774,18 +758,18 @@ export default function DailyScheduleView({
           </div>
         ) : (
           <div className="p-3 rounded-xl bg-slate-950/40 border border-white/5 text-xs text-slate-400 flex items-center justify-between">
-            <span>Sunday is reserved for full-length Mock tests and Striver DSA practice.</span>
+            <span>{nextDayName} is reserved for full-length mock simulation & self-study.</span>
             <button
-              onClick={() => onDateChange(tomorrowStr)}
+              onClick={() => onDateChange(nextDayStr)}
               className="text-cyan-400 hover:underline font-semibold"
             >
-              Plan Tomorrow →
+              Open Day →
             </button>
           </div>
         )}
 
         {/* Next Heavy Coaching Day Radar (e.g. Monday Oct 26) */}
-        {nextMajorBatchDay && nextMajorBatchDay.date !== tomorrowStr && (
+        {nextMajorBatchDay && nextMajorBatchDay.date !== nextDayStr && (
           <div className="pt-2 border-t border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs">
               <span className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-semibold text-[10px]">
