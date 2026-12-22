@@ -1,7 +1,31 @@
 import { useState, useMemo, useEffect } from "react";
 import { SUBJECT_METADATA } from "../data/scheduleMasterData";
-import { getTopicGuidance } from "../data/topicDetailsData";
 import { formatLocalDate, addDaysToDateStr, formatDayName } from "../utils/dateUtils";
+
+const MERN_QUEUE = [
+  "Execution Context, Call Stack & Hoisting",
+  "Scope Chain, Lexical Environment & Closures",
+  "Promises, async/await & Error Handling",
+  "Event Loop (Microtask vs Macrotask Queue)",
+  "Array Methods (map, filter, reduce, find)",
+  "Debounce, Throttle & Deep Clone",
+  "Functional Components, Props vs State",
+  "useState, useEffect (Dependencies & Cleanup), useRef",
+  "Controlled Forms & Validation",
+  "Context API & Redux Toolkit Basics",
+  "useMemo, useCallback & React.memo",
+  "Custom Hooks (useDebounce, useFetch)",
+  "Node.js Event Loop & Core Modules (fs, path)",
+  "Express Routing & Middleware Chain",
+  "Centralized Error Handling & Input Validation",
+  "REST API Design & HTTP Status Codes",
+  "JWT Authentication & Protected Routes (RBAC)",
+  "CRUD Operations & Query Operators",
+  "Mongoose Schemas, Models & Validation",
+  "Embedded vs Referenced Relations (1:1, 1:N)",
+  "Indexing & explain() Basics",
+  "Aggregation ($match, $group, $lookup, $project)",
+];
 
 export default function DailyScheduleView({
   slots = [],
@@ -9,1051 +33,715 @@ export default function DailyScheduleView({
   activeDateStr,
   onDateChange,
   onToggleComplete,
-  onToggleNoteTaken,
   onChangeUnderstanding,
   onOpenNoteModal,
   onOpenRescheduleModal,
-  onOpenTopicDetailModal,
+  onRevertReschedule,
   loading = false,
 }) {
   const [filter, setFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState("single"); // 'single' | 'upcoming_flow'
-  const [showRoutineSync, setShowRoutineSync] = useState(true);
+  const [showBacklog, setShowBacklog] = useState(false);
+  const [showRoutine, setShowRoutine] = useState(false);
 
-  // Day of week calculation (0: Sun, 6: Sat)
+  // Quiet Focus Timer (25m / 40m)
+  const [focusMins, setFocusMins] = useState(40);
+  const [timerSecs, setTimerSecs] = useState(40 * 60);
+  const [timerRunning, setTimerRunning] = useState(false);
+
+  useEffect(() => {
+    if (!timerRunning) return;
+    if (timerSecs <= 0) {
+      setTimerRunning(false);
+      return;
+    }
+    const id = setInterval(() => setTimerSecs((s) => s - 1), 1000);
+    return () => clearInterval(id);
+  }, [timerRunning, timerSecs]);
+
+  const startPresetTimer = (mins) => {
+    setFocusMins(mins);
+    setTimerSecs(mins * 60);
+    setTimerRunning(true);
+  };
+
   const activeDayOfWeek = useMemo(() => {
     if (!activeDateStr) return new Date().getDay();
     const [y, m, d] = activeDateStr.split("-").map(Number);
     return new Date(y, m - 1, d, 12, 0, 0).getDay();
   }, [activeDateStr]);
 
-  const isSaturday = activeDayOfWeek === 6;
-  const isSunday = activeDayOfWeek === 0;
-  const defaultRoutineMode = isSaturday ? "saturday" : isSunday ? "sunday" : "weekday";
+  const defaultRoutineMode =
+    activeDayOfWeek === 6 ? "saturday" : activeDayOfWeek === 0 ? "sunday" : "weekday";
   const [routineMode, setRoutineMode] = useState(defaultRoutineMode);
 
   useEffect(() => {
     setRoutineMode(defaultRoutineMode);
   }, [defaultRoutineMode]);
 
-  // Timezone-safe today string (local YYYY-MM-DD, e.g. 2026-10-24)
   const todayStr = useMemo(() => formatLocalDate(new Date()), []);
   const isToday = activeDateStr === todayStr;
+  const tomorrowStr = useMemo(() => addDaysToDateStr(todayStr, 1), [todayStr]);
+  const isTomorrowSelected = activeDateStr === tomorrowStr;
 
-  // Timezone-safe actual tomorrow string (e.g. 2026-10-25)
-  const actualTomorrowStr = useMemo(() => addDaysToDateStr(todayStr, 1), [todayStr]);
-  const isTomorrowSelected = activeDateStr === actualTomorrowStr;
-
-  // Quick navigation helper (shifts active date by offset days safely)
-  const shiftDate = (offset) => {
-    const nextStr = addDaysToDateStr(activeDateStr, offset);
-    onDateChange(nextStr);
-  };
-
-  // Day Name calculation (e.g. "Saturday, Oct 24, 2026")
-  const dayName = useMemo(() => {
-    return formatDayName(activeDateStr);
-  }, [activeDateStr]);
-
-  // Next day relative to the currently active date (for lookahead preview)
+  const shiftDate = (offset) => onDateChange(addDaysToDateStr(activeDateStr, offset));
+  const dayName = useMemo(() => formatDayName(activeDateStr), [activeDateStr]);
   const nextDayStr = useMemo(() => addDaysToDateStr(activeDateStr, 1), [activeDateStr]);
-  const nextDayName = useMemo(() => {
-    return formatDayName(nextDayStr);
-  }, [nextDayStr]);
+  const nextDayName = useMemo(() => formatDayName(nextDayStr), [nextDayStr]);
 
-  // Slots for the upcoming next day
-  const nextDaySlots = useMemo(() => {
-    return allSlots.filter((s) => s.date === nextDayStr);
-  }, [allSlots, nextDayStr]);
-
-  // Find the next upcoming heavy batch day (with >= 3 classes) after activeDate
-  const nextMajorBatchDay = useMemo(() => {
-    const datesMap = {};
-    allSlots.forEach((s) => {
-      if (s.date > activeDateStr) {
-        datesMap[s.date] = (datesMap[s.date] || 0) + 1;
-      }
-    });
-    const majorDate = Object.keys(datesMap).sort().find((d) => datesMap[d] >= 3);
-    if (!majorDate) return null;
-
-    const formatted = formatDayName(majorDate);
-    const slotsList = allSlots.filter((s) => s.date === majorDate);
-
-    return {
-      date: majorDate,
-      formatted,
-      count: datesMap[majorDate],
-      slots: slotsList,
-    };
-  }, [allSlots, activeDateStr]);
-
-  // Next 7 Days Quick Strip from today (timezone-safe)
-  const next7Days = useMemo(() => {
-    const days = [];
-    for (let i = 0; i < 7; i++) {
-      const ds = addDaysToDateStr(todayStr, i);
-      const count = allSlots.filter((s) => s.date === ds).length;
-      const dayShort = formatDayName(ds, { weekday: "short" });
-      const dayNum = formatDayName(ds, { day: "numeric", month: "short" });
-      days.push({
-        date: ds,
-        dayShort,
-        dayNum,
-        count,
-        isToday: i === 0,
-      });
-    }
-    return days;
-  }, [allSlots, todayStr]);
-
-  // Multi-day flow (Today, Tomorrow, Day+2)
-  const threeDaysFlow = useMemo(() => {
-    const dates = [];
-    for (let i = 0; i < 3; i++) {
-      const ds = addDaysToDateStr(activeDateStr, i);
-      const formatted = formatDayName(ds);
-      const daySlotList = allSlots.filter((s) => s.date === ds);
-      dates.push({
-        date: ds,
-        formatted,
-        isCurrent: i === 0,
-        slots: daySlotList,
-      });
-    }
-    return dates;
-  }, [allSlots, activeDateStr]);
-
-  // Current time check for "LIVE NOW" badge
-  const isSlotLiveNow = (timeSlotStr) => {
-    if (!isToday || !timeSlotStr) return false;
-    try {
-      const now = new Date();
-      const currentMinutes = now.getHours() * 60 + now.getMinutes();
-
-      const match = timeSlotStr.match(/(\d+):(\d+)\s*(AM|PM)\s*-\s*(\d+):(\d+)\s*(AM|PM)/i);
-      if (!match) return false;
-
-      let startH = parseInt(match[1]);
-      const startM = parseInt(match[2]);
-      const startP = match[3].toUpperCase();
-      let endH = parseInt(match[4]);
-      const endM = parseInt(match[5]);
-      const endP = match[6].toUpperCase();
-
-      if (startP === "PM" && startH !== 12) startH += 12;
-      if (startP === "AM" && startH === 12) startH = 0;
-      if (endP === "PM" && endH !== 12) endH += 12;
-      if (endP === "AM" && endH === 12) endH = 0;
-
-      const startTotal = startH * 60 + startM;
-      const endTotal = endH * 60 + endM;
-
-      return currentMinutes >= startTotal && currentMinutes <= endTotal;
-    } catch (e) {
-      return false;
-    }
+  const parseStartMinutes = (timeSlotStr) => {
+    if (!timeSlotStr) return 9999;
+    const m = timeSlotStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
+    if (!m) return 9999;
+    let h = parseInt(m[1], 10);
+    const min = parseInt(m[2], 10);
+    const period = m[3].toUpperCase();
+    if (period === "PM" && h !== 12) h += 12;
+    if (period === "AM" && h === 12) h = 0;
+    return h * 60 + min;
   };
 
-  // Filter slots
+  const sortChronological = (list) =>
+    [...list].sort((a, b) => parseStartMinutes(a.timeSlot) - parseStartMinutes(b.timeSlot));
+
+  const nextDaySlots = useMemo(
+    () => sortChronological(allSlots.filter((s) => s.date === nextDayStr)),
+    [allSlots, nextDayStr]
+  );
+
+  const backlogSlots = useMemo(
+    () =>
+      allSlots.filter(
+        (s) =>
+          s.status === "rescheduled" ||
+          s.status === "cancelled" ||
+          (s.rescheduledToDate && s.rescheduledToDate !== s.originalDate)
+      ),
+    [allSlots]
+  );
+
+  // Auto-pick the single Next-Up item (today's next pending class, or next MERN Foundation topic)
+  const nextUpItem = useMemo(() => {
+    const pendingToday = sortChronological(
+      slots.filter((s) => s.status !== "completed" && s.status !== "cancelled")
+    );
+    if (pendingToday.length > 0) {
+      const next = pendingToday[0];
+      return {
+        kind: "class",
+        label: `${next.timeSlot || "Class"} • ${next.subject}: ${next.topic}`,
+        slot: next,
+      };
+    }
+
+    let checkedMern = {};
+    try {
+      const raw = localStorage.getItem("mern_foundation_checks_v1");
+      if (raw) checkedMern = JSON.parse(raw);
+    } catch {}
+    const checkedValues = Object.values(checkedMern).filter(Boolean).length;
+    const nextTopic = MERN_QUEUE[checkedValues] || MERN_QUEUE[0];
+    return {
+      kind: "mern",
+      label: `Evening MERN (40m): ${nextTopic}`,
+    };
+  }, [slots]);
+
+  // Lightweight 3-day / 7-day recall & active doubts list (hidden if empty)
+  const revisionDueList = useMemo(() => {
+    const d3 = addDaysToDateStr(activeDateStr, -3);
+    const d7 = addDaysToDateStr(activeDateStr, -7);
+    return allSlots
+      .filter(
+        (s) =>
+          s.understanding === "doubt" ||
+          (s.status === "completed" && (s.date === d3 || s.date === d7))
+      )
+      .slice(0, 4);
+  }, [allSlots, activeDateStr]);
+
   const filteredSlots = useMemo(() => {
-    return slots.filter((slot) => {
+    const matched = slots.filter((slot) => {
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
-        const matchesTopic = slot.topic?.toLowerCase().includes(q);
-        const matchesSubject = slot.subject?.toLowerCase().includes(q);
-        const matchesTeacher = slot.teacher?.toLowerCase().includes(q);
-        if (!matchesTopic && !matchesSubject && !matchesTeacher) return false;
+        const match =
+          slot.topic?.toLowerCase().includes(q) ||
+          slot.subject?.toLowerCase().includes(q) ||
+          slot.teacher?.toLowerCase().includes(q);
+        if (!match) return false;
       }
-
       if (filter === "completed") return slot.status === "completed";
-      if (filter === "pending") return slot.status !== "completed";
+      if (filter === "pending") return slot.status !== "completed" && slot.status !== "cancelled";
       if (filter === "doubt") return slot.understanding === "doubt";
-      if (filter === "notes_pending") return !slot.isNoteTaken;
-      if (filter === "notes_taken") return !!slot.isNoteTaken;
       if (filter === "rescheduled") return slot.status === "rescheduled";
+      if (filter === "cancelled") return slot.status === "cancelled";
       return true;
     });
+    return sortChronological(matched);
   }, [slots, filter, searchQuery]);
 
-  // Summary counts for today
   const totalCount = slots.length;
   const completedCount = slots.filter((s) => s.status === "completed").length;
-  const notesTakenCount = slots.filter((s) => s.isNoteTaken).length;
   const doubtsCount = slots.filter((s) => s.understanding === "doubt").length;
-  const rescheduledCount = slots.filter((s) => s.status === "rescheduled").length;
+  const shiftedCount = slots.filter((s) => s.status === "rescheduled").length;
+  const cancelledCount = slots.filter((s) => s.status === "cancelled").length;
+
+  const isSlotLiveNow = (timeSlotStr) => {
+    if (!isToday || !timeSlotStr) return false;
+    const match = timeSlotStr.match(/(\d+):(\d+)\s*(AM|PM)\s*-\s*(\d+):(\d+)\s*(AM|PM)/i);
+    if (!match) return false;
+    const now = new Date();
+    const cur = now.getHours() * 60 + now.getMinutes();
+    let sH = parseInt(match[1], 10);
+    const sM = parseInt(match[2], 10);
+    if (match[3].toUpperCase() === "PM" && sH !== 12) sH += 12;
+    if (match[3].toUpperCase() === "AM" && sH === 12) sH = 0;
+    let eH = parseInt(match[4], 10);
+    const eM = parseInt(match[5], 10);
+    if (match[6].toUpperCase() === "PM" && eH !== 12) eH += 12;
+    if (match[6].toUpperCase() === "AM" && eH === 12) eH = 0;
+    return cur >= sH * 60 + sM && cur <= eH * 60 + eM;
+  };
 
   return (
-    <div className="space-y-6 animate-fadeIn">
-      {/* 1. 7-Day Quick Strip & Fast Day Switcher */}
-      <div className="glass-panel p-3 sm:p-4">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-            <i className="fa-solid fa-calendar-week text-indigo-400"></i>
-            7-Day Schedule Radar (Click any day to jump):
-          </span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setViewMode(viewMode === "single" ? "upcoming_flow" : "single")}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all border flex items-center gap-1.5 ${
-                viewMode === "upcoming_flow"
-                  ? "bg-indigo-600 border-indigo-500 text-white shadow-sm"
-                  : "bg-slate-800/80 border-white/10 text-slate-300 hover:text-white"
-              }`}
-            >
-              <i className="fa-solid fa-layer-group text-[10px]"></i>
-              <span>{viewMode === "upcoming_flow" ? "Showing 3-Day Flow" : "Multi-Day View"}</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
-          {next7Days.map((day) => {
-            const isSelected = day.date === activeDateStr;
-            return (
-              <button
-                key={day.date}
-                type="button"
-                onClick={() => onDateChange(day.date)}
-                className={`p-2 sm:p-2.5 rounded-xl border text-center transition-all relative overflow-hidden ${
-                  isSelected
-                    ? "bg-indigo-600 border-indigo-400 text-white shadow-lg shadow-indigo-600/30 ring-2 ring-indigo-400/40"
-                    : "bg-slate-900/60 border-white/5 text-slate-400 hover:bg-slate-800/70 hover:text-slate-200"
-                }`}
-              >
-                <span className="text-[10px] uppercase font-bold tracking-wider block opacity-75">
-                  {day.isToday ? "Today" : day.dayShort}
-                </span>
-                <span className="text-xs sm:text-sm font-bold block my-0.5 text-white font-mono">
-                  {day.dayNum}
-                </span>
-                <span className={`text-[10px] font-semibold px-1.5 py-0.2 rounded-md ${
-                  day.count > 0 ? "bg-white/15 text-white" : "bg-white/5 text-slate-500"
-                }`}>
-                  {day.count} {day.count === 1 ? "Class" : "Classes"}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* 2. Top Bar: Date Navigator & Active Day Stats */}
+    <div className="space-y-5 animate-fadeIn">
+      {/* 1. Date Bar & Summary */}
       <div className="glass-panel p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        {/* Date Controls */}
         <div className="flex items-center flex-wrap gap-2">
           <button
+            type="button"
             onClick={() => shiftDate(-1)}
-            className="w-9 h-9 rounded-xl bg-slate-800/80 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-700 transition-all"
+            className="w-8 h-8 rounded-xl bg-[#141a1e] border border-slate-400/15 flex items-center justify-center text-[#93a3a8] hover:text-white"
             title="Previous Day"
           >
             <i className="fa-solid fa-chevron-left text-xs"></i>
           </button>
 
           <button
+            type="button"
             onClick={() => onDateChange(todayStr)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-medium ${
               isToday
-                ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
-                : "bg-slate-800/80 border border-white/10 text-slate-300 hover:bg-slate-700 hover:text-white"
+                ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/30"
+                : "bg-[#141a1e] border border-slate-400/15 text-[#93a3a8] hover:text-[#e5eae8]"
             }`}
           >
             Today
           </button>
 
           <button
-            onClick={() => onDateChange(actualTomorrowStr)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+            type="button"
+            onClick={() => onDateChange(tomorrowStr)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-medium ${
               isTomorrowSelected
-                ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/30"
-                : "bg-slate-800/80 border border-white/10 text-slate-300 hover:bg-slate-700 hover:text-white"
+                ? "bg-emerald-500/20 text-emerald-200 border border-emerald-400/30"
+                : "bg-[#141a1e] border border-slate-400/15 text-[#93a3a8] hover:text-[#e5eae8]"
             }`}
           >
             Tomorrow
           </button>
 
-          <div className="relative">
-            <input
-              type="date"
-              value={activeDateStr}
-              onChange={(e) => onDateChange(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-slate-900/90 border border-white/15 text-xs text-white font-mono focus:outline-none focus:border-indigo-500 shadow-inner"
-            />
-          </div>
+          <input
+            type="date"
+            value={activeDateStr}
+            onChange={(e) => onDateChange(e.target.value)}
+            className="px-3 py-1.5 rounded-xl glass-input text-xs font-mono"
+          />
 
           <button
+            type="button"
             onClick={() => shiftDate(1)}
-            className="w-9 h-9 rounded-xl bg-slate-800/80 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white hover:bg-slate-700 transition-all"
+            className="w-8 h-8 rounded-xl bg-[#141a1e] border border-slate-400/15 flex items-center justify-center text-[#93a3a8] hover:text-white"
             title="Next Day"
           >
             <i className="fa-solid fa-chevron-right text-xs"></i>
           </button>
 
-          <div className="ml-2">
-            <span className="text-sm sm:text-base font-bold text-white block">
-              {dayName}
-            </span>
-            {isToday ? (
-              <span className="text-[10px] text-emerald-400 font-medium flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Active Preparation Day
-              </span>
-            ) : (
-              <span className="text-[10px] text-indigo-400 font-medium">
-                Viewing Scheduled Timetable
-              </span>
-            )}
-          </div>
+          <span className="ml-1 text-sm sm:text-base font-semibold text-[#e5eae8]">
+            {dayName}
+          </span>
         </div>
 
-        {/* Day Metric Badges */}
         <div className="flex items-center flex-wrap gap-2 text-xs">
-          <div className="px-3 py-1.5 rounded-xl bg-slate-900/80 border border-white/10 flex items-center gap-1.5 text-slate-300">
-            <i className="fa-solid fa-layer-group text-indigo-400"></i>
-            <span>Classes:</span>
-            <span className="font-semibold text-white font-mono">{totalCount}</span>
-          </div>
-
-          <div className="px-3 py-1.5 rounded-xl bg-slate-900/80 border border-white/10 flex items-center gap-1.5 text-slate-300">
-            <i className="fa-solid fa-circle-check text-emerald-400"></i>
-            <span>Done:</span>
-            <span className="font-semibold text-emerald-300 font-mono">
+          <div className="px-3 py-1.5 rounded-xl bg-[#141a1e] border border-slate-400/10 text-[#cbd5d3]">
+            Done:{" "}
+            <strong className="text-emerald-300 font-mono">
               {completedCount}/{totalCount}
-            </span>
-          </div>
-
-          <div className="px-3 py-1.5 rounded-xl bg-slate-900/80 border border-white/10 flex items-center gap-1.5 text-slate-300">
-            <i className="fa-solid fa-book text-cyan-400"></i>
-            <span>Notes:</span>
-            <span className="font-semibold text-cyan-300 font-mono">{notesTakenCount}</span>
-          </div>
-
-          {doubtsCount > 0 && (
-            <div className="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500/30 flex items-center gap-1.5 text-rose-300">
-              <i className="fa-solid fa-triangle-exclamation text-rose-400"></i>
-              <span>Doubts:</span>
-              <span className="font-semibold text-rose-200 font-mono">{doubtsCount}</span>
-            </div>
-          )}
-
-          {rescheduledCount > 0 && (
-            <div className="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center gap-1.5 text-amber-300">
-              <i className="fa-solid fa-clock-rotate-left text-amber-400"></i>
-              <span>Rescheduled:</span>
-              <span className="font-semibold text-amber-200 font-mono">{rescheduledCount}</span>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* 2.5 Synchronized 24H Daily Routine & Schedule Alignment Strip */}
-      <div className="glass-panel p-4 sm:p-5 rounded-2xl border border-rose-500/30 bg-gradient-to-r from-slate-900 via-rose-950/20 to-slate-900 space-y-3">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" />
-            <h3 className="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
-              <i className="fa-solid fa-timeline text-rose-400"></i>
-              <span>
-                {routineMode === "saturday"
-                  ? "Saturday Builder Blueprint (Weekend Holiday Mode)"
-                  : routineMode === "sunday"
-                  ? "Sunday Champion Blueprint (Mock Test & Guilt-Free Recharge)"
-                  : "Synchronized 24H Schedule Alignment (5:30 AM – 10:00 PM)"}
-              </span>
-            </h3>
-
-            {/* Quick Mode Switcher Pills */}
-            <div className="flex items-center rounded-lg bg-black/40 p-0.5 border border-white/10 ml-1">
-              <button
-                type="button"
-                onClick={() => setRoutineMode("weekday")}
-                className={`px-2 py-0.5 rounded text-[10px] font-semibold transition-all ${
-                  routineMode === "weekday"
-                    ? "bg-indigo-600 text-white shadow-sm font-bold"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                🏢 Weekday
-              </button>
-              <button
-                type="button"
-                onClick={() => setRoutineMode("saturday")}
-                className={`px-2 py-0.5 rounded text-[10px] font-semibold transition-all ${
-                  routineMode === "saturday"
-                    ? "bg-rose-600 text-white shadow-sm font-bold"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                🚀 Saturday
-              </button>
-              <button
-                type="button"
-                onClick={() => setRoutineMode("sunday")}
-                className={`px-2 py-0.5 rounded text-[10px] font-semibold transition-all ${
-                  routineMode === "sunday"
-                    ? "bg-amber-600 text-white shadow-sm font-bold"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                🏆 Sunday
-              </button>
-            </div>
+            </strong>
           </div>
 
           <button
             type="button"
-            onClick={() => setShowRoutineSync(!showRoutineSync)}
-            className="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-[11px] font-semibold text-slate-300 flex items-center gap-1.5 border border-white/5 transition-all"
+            onClick={() => setShowBacklog(!showBacklog)}
+            className={`px-3 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 ${
+              showBacklog
+                ? "bg-amber-500/20 border-amber-400/30 text-amber-200"
+                : "bg-[#141a1e] border-slate-400/15 text-[#cbd5d3] hover:text-white"
+            }`}
           >
-            <i className={`fa-solid ${showRoutineSync ? "fa-chevron-up" : "fa-chevron-down"} text-[10px]`}></i>
-            <span>{showRoutineSync ? "Hide Routine Sync" : "Show 24H Routine Sync"}</span>
+            <i className="fa-solid fa-clock-rotate-left text-[11px] text-amber-300"></i>
+            <span>Shifted / Cancelled ({backlogSlots.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowRoutine(!showRoutine)}
+            className="px-3 py-1.5 rounded-xl bg-[#141a1e] border border-slate-400/15 text-[#cbd5d3] hover:text-white text-xs font-medium flex items-center gap-1.5"
+          >
+            <i className="fa-solid fa-leaf text-[11px] text-emerald-300"></i>
+            <span>{showRoutine ? "Hide Rhythm" : "Daily Rhythm"}</span>
           </button>
         </div>
-
-        {showRoutineSync && (
-          <div className="space-y-3 pt-1">
-            <p className="text-[11px] text-slate-300/90 leading-relaxed">
-              {routineMode === "saturday"
-                ? "No office commute today! High-leverage 3-Hour Deep MERN Sprint at home (10 AM–1 PM), 10% algorithmic logic (4 PM), and Saturday Ubtan Day #3 at 7:15 PM."
-                : routineMode === "sunday"
-                ? "Champion test routine: 60-min timed SSC CGL Tier-1 Mock Test (9:30 AM) + Error Notebook, Subject Vault doubts clearance, and 100% guilt-free recharge from 1 PM onwards!"
-                : "Every class below is now scheduled inside your real-world hours: 5:45 AM Golden Slot at home, 9:45 AM & 11:30 AM SSC CGL at office desk, and 2:00 PM MERN Dev in the afternoon."}
-            </p>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1">
-              {(routineMode === "saturday"
-                ? [
-                    { time: "06:00 AM", label: "Natural Rise & Chia", icon: "fa-seedling", type: "bio", desc: "No phone in bed" },
-                    { time: "06:30 AM", label: "Morning Sun Walk (4k)", icon: "fa-person-walking", type: "bio", desc: "Soulful songs & fresh air" },
-                    { time: "08:30 AM", label: "Nutritious Breakfast", icon: "fa-mug-hot", type: "bio", desc: "Poha/Muthiya + bath" },
-                    { time: "10:00 AM", label: "💻 3H MERN Sprint", icon: "fa-code", type: "study", desc: "Uninterrupted deep code" },
-                    { time: "01:00 PM", label: "Weekend Lunch & Rest", icon: "fa-utensils", type: "bio", desc: "Home food + 20m rest" },
-                    { time: "04:00 PM", label: "10% Logic Marathon", icon: "fa-puzzle-piece", type: "study", desc: "Striver Two-Pointers drill" },
-                    { time: "06:45 PM", label: "Mandir 15m Visit", icon: "fa-hands-praying", type: "bio", desc: "Evening spiritual reset" },
-                    { time: "07:15 PM", label: "🥣 Saturday Ubtan #3", icon: "fa-spa", type: "bio", desc: "Besan 10m pack + dinner" },
-                    { time: "08:30 PM", label: "Podcast Walk (4k)", icon: "fa-headphones", type: "bio", desc: "Raj Shamani / zero urge" },
-                    { time: "10:15 PM", label: "Cold Aloe & Deep Sleep", icon: "fa-moon", type: "bio", desc: "Under-eye tap + recharge" },
-                  ]
-                : routineMode === "sunday"
-                ? [
-                    { time: "06:30 AM", label: "Morning Sun Walk (3.5k)", icon: "fa-person-walking", type: "bio", desc: "Bhajans in fresh morning air" },
-                    { time: "08:00 AM", label: "Hydration & Fuel", icon: "fa-mug-hot", type: "bio", desc: "Chia water, almonds & food" },
-                    { time: "09:30 AM", label: "📝 SSC CGL Mock Test", icon: "fa-clipboard-check", type: "study", desc: "60-min timed Tier-1 test" },
-                    { time: "10:30 AM", label: "Error Notebook (45m)", icon: "fa-book-open", type: "study", desc: "Log every mistake & weak area" },
-                    { time: "11:30 AM", label: "Clear Vault Doubts", icon: "fa-circle-question", type: "study", desc: "Resolve weekly flagged doubts" },
-                    { time: "01:00 PM", label: "🌿 100% Guilt-Free Rest!", icon: "fa-couch", type: "bio", desc: "Family, friends & relaxation" },
-                    { time: "04:00 PM", label: "Movies & Outings", icon: "fa-film", type: "bio", desc: "Zero guilt / pure recharge" },
-                    { time: "06:45 PM", label: "Mandir 15m Visit", icon: "fa-hands-praying", type: "bio", desc: "Spiritual peace & gratitude" },
-                    { time: "07:15 PM", label: "💧 Skin Rest Day", icon: "fa-spa", type: "bio", desc: "Cool water + aloe vera only" },
-                    { time: "10:00 PM", label: "Monday Readiness", icon: "fa-moon", type: "bio", desc: "Sleep early for 5:30 AM!" },
-                  ]
-                : [
-                    { time: "05:30 AM", label: "Rise & Chia Water", icon: "fa-seedling", type: "bio", desc: "No Phone in bed" },
-                    { time: "05:45 AM", label: "Golden Study (45m)", icon: "fa-brain", type: "study", desc: "English Vocab / Speed Math" },
-                    { time: "06:30 AM", label: "Sun Walk (3.5k)", icon: "fa-person-walking", type: "bio", desc: "Bhajans in morning sun" },
-                    { time: "09:45 AM", label: "Office SSC CGL 1", icon: "fa-graduation-cap", type: "study", desc: "Maths / History deep work" },
-                    { time: "11:30 AM", label: "Office SSC CGL 2", icon: "fa-book", type: "study", desc: "Reasoning / GS / PYQs" },
-                    { time: "01:00 PM", label: "Lunch & Campus Stroll", icon: "fa-utensils", type: "bio", desc: "3 Rotis + 15m walk" },
-                    { time: "02:00 PM", label: "Office MERN (40%)", icon: "fa-code", type: "study", desc: "Full-Stack Project Dev" },
-                    { time: "04:30 PM", label: "Chana + Logic Drill", icon: "fa-puzzle-piece", type: "study", desc: "No Samosas! Striver drill" },
-                    { time: "06:45 PM", label: "Mandir 15m Visit", icon: "fa-hands-praying", type: "bio", desc: "Evening spiritual anchor" },
-                    { time: "07:15 PM", label: "Kitchen Ubtan & Dinner", icon: "fa-spa", type: "bio", desc: "Besan pack + eat by 8:15" },
-                    { time: "08:30 PM", label: "Podcast Walk (3k)", icon: "fa-headphones", type: "bio", desc: "Raj Shamani / 0 porn" },
-                    { time: "10:00 PM", label: "Deep Sleep (7.5h)", icon: "fa-moon", type: "bio", desc: "Fresh 5:30 AM wake up!" },
-                  ]
-              ).map((step, sIdx) => {
-                const isStudy = step.type === "study";
-                return (
-                  <div
-                    key={sIdx}
-                    className={`p-2.5 rounded-xl border transition-all text-left relative overflow-hidden ${
-                      isStudy
-                        ? "bg-indigo-950/40 border-indigo-500/40 shadow-sm"
-                        : "bg-slate-950/60 border-white/5"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between text-[10px] font-mono mb-1">
-                      <span className={isStudy ? "text-indigo-300 font-bold" : "text-slate-400"}>
-                        {step.time}
-                      </span>
-                      <i className={`fa-solid ${step.icon} ${isStudy ? "text-indigo-400" : "text-rose-400"}`}></i>
-                    </div>
-                    <div className="text-xs font-bold text-white truncate">
-                      {step.label}
-                    </div>
-                    <div className="text-[10px] text-slate-400 truncate mt-0.5">
-                      {step.desc}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
 
-      {/* 3. Filter and Search Bar */}
+      {/* 1.5 Right Now / Next Up + Quiet Focus Timer */}
+      <div className="glass-panel px-4 py-3 rounded-2xl border border-emerald-400/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/25 text-[10px] font-semibold text-emerald-300 uppercase shrink-0">
+            Next Up
+          </span>
+          <span className="text-xs sm:text-sm font-medium text-[#e5eae8] truncate">
+            {nextUpItem.label}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="font-mono text-xs font-semibold text-emerald-200 bg-[#131a1e] border border-slate-400/15 px-2.5 py-1 rounded-lg">
+            {String(Math.floor(timerSecs / 60)).padStart(2, "0")}:
+            {String(timerSecs % 60).padStart(2, "0")}
+          </span>
+
+          {!timerRunning ? (
+            <>
+              <button
+                type="button"
+                onClick={() => startPresetTimer(25)}
+                className="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/25 text-emerald-200 hover:bg-emerald-500/25 text-xs font-medium"
+              >
+                25m
+              </button>
+              <button
+                type="button"
+                onClick={() => startPresetTimer(40)}
+                className="px-2.5 py-1 rounded-lg bg-emerald-600/80 hover:bg-emerald-600 text-white text-xs font-semibold"
+              >
+                Start 40m
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setTimerRunning(false)}
+              className="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-medium"
+            >
+              Pause
+            </button>
+          )}
+
+          {timerSecs !== focusMins * 60 && (
+            <button
+              type="button"
+              onClick={() => {
+                setTimerRunning(false);
+                setTimerSecs(focusMins * 60);
+              }}
+              className="px-2 py-1 rounded-lg bg-[#131a1e] border border-slate-400/15 text-[#93a3a8] hover:text-white text-xs"
+              title="Reset timer"
+            >
+              ↺
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* 2. Optional Collapsible Calm Rhythm Strip */}
+      {showRoutine && (
+        <div className="glass-panel p-4 rounded-2xl border border-slate-400/15 space-y-3">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <span className="text-xs font-semibold text-[#e5eae8]">
+              Calm Daily Rhythm ({routineMode === "saturday" ? "Saturday" : routineMode === "sunday" ? "Sunday" : "Weekday"})
+            </span>
+            <div className="flex items-center rounded-lg bg-[#11171a] p-0.5 border border-slate-400/15">
+              {["weekday", "saturday", "sunday"].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setRoutineMode(m)}
+                  className={`px-2.5 py-0.5 rounded text-[11px] capitalize ${
+                    routineMode === m
+                      ? "bg-emerald-500/20 text-emerald-200 font-semibold"
+                      : "text-[#93a3a8] hover:text-white"
+                  }`}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            {(routineMode === "saturday"
+              ? [
+                  { time: "05:45 AM", label: "Walk / Run", desc: "Steady morning pace" },
+                  { time: "09:30 AM", label: "MERN Foundation", desc: "60m calm practice" },
+                  { time: "11:00 AM", label: "SSC Catch-Up", desc: "Max 2–3 shifted classes" },
+                  { time: "01:30 PM", label: "Lunch & Rest", desc: "Family & recharge" },
+                  { time: "06:45 PM", label: "Mandir", desc: "Evening reset" },
+                  { time: "09:15 PM", label: "Atomic Habits", desc: "5–10p + 10 PM sleep" },
+                ]
+              : routineMode === "sunday"
+              ? [
+                  { time: "06:00 AM", label: "Gentle Walk", desc: "Fresh air" },
+                  { time: "09:30 AM", label: "Notes & Recap", desc: "Max 1 class + review" },
+                  { time: "11:00 AM", label: "Guilt-Free Rest", desc: "Full Sunday off" },
+                  { time: "06:45 PM", label: "Mandir", desc: "Calm evening" },
+                  { time: "09:15 PM", label: "Atomic Habits", desc: "5–10p + 1-line log" },
+                  { time: "10:00 PM", label: "Sleep", desc: "Ready for Monday" },
+                ]
+              : [
+                  { time: "05:45 AM", label: "Walk / Run", desc: "Gradual stamina build" },
+                  { time: "08:15 AM", label: "Office Commute", desc: "1–2 PM Lunch + 10m walk" },
+                  { time: "11:02 AM", label: "SSC Batch at Desk", desc: "11 AM, 2–4 PM, 4:15 rec" },
+                  { time: "06:45 PM", label: "Mandir & Dinner", desc: "Free till 8:00 PM" },
+                  { time: "08:00 PM", label: "Fixed MERN (40m)", desc: "Core JS/React/Node/DB" },
+                  { time: "09:00 PM", label: "Stretch + Book", desc: "10m stretch, book, 10 PM sleep" },
+                ]
+            ).map((step, idx) => (
+              <div
+                key={idx}
+                className="p-2.5 rounded-xl bg-[#131a1e] border border-slate-400/10"
+              >
+                <div className="text-[10px] font-mono text-emerald-300/90">{step.time}</div>
+                <div className="text-xs font-semibold text-[#e5eae8] truncate mt-0.5">{step.label}</div>
+                <div className="text-[10px] text-[#93a3a8] truncate">{step.desc}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 3. Optional Shifted / Cancelled Backlog Drawer */}
+      {showBacklog && (
+        <div className="glass-panel p-4 rounded-2xl border border-amber-400/25 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-amber-200 flex items-center gap-2">
+              <i className="fa-solid fa-clock-rotate-left"></i>
+              <span>All Shifted &amp; Cancelled Classes ({backlogSlots.length})</span>
+            </h3>
+            <button
+              type="button"
+              onClick={() => setShowBacklog(false)}
+              className="text-xs text-[#93a3a8] hover:text-white"
+            >
+              Close
+            </button>
+          </div>
+
+          {backlogSlots.length === 0 ? (
+            <p className="text-xs text-[#93a3a8]">No shifted or cancelled classes right now.</p>
+          ) : (
+            <div className="grid grid-cols-1 gap-2 max-h-72 overflow-y-auto">
+              {backlogSlots.map((slot) => (
+                <div
+                  key={slot.id}
+                  className="p-3 rounded-xl bg-[#131a1e] border border-slate-400/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                >
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-semibold text-[#e5eae8]">{slot.subject}: {slot.topic}</span>
+                      <span
+                        className={`text-[10px] px-2 py-0.5 rounded font-medium ${
+                          slot.status === "cancelled"
+                            ? "bg-rose-500/15 text-rose-300"
+                            : "bg-amber-500/15 text-amber-300"
+                        }`}
+                      >
+                        {slot.status === "cancelled"
+                          ? `Cancelled (${slot.date})`
+                          : `${slot.originalDate} → ${slot.date}`}
+                      </span>
+                    </div>
+                    {slot.rescheduledReason && (
+                      <p className="text-[11px] text-[#93a3a8] mt-0.5">{slot.rescheduledReason}</p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onOpenRescheduleModal(slot)}
+                      className="px-2.5 py-1 rounded-lg bg-[#1a2228] border border-slate-400/15 text-amber-200 hover:text-white"
+                    >
+                      Edit / Shift
+                    </button>
+                    {onRevertReschedule && (
+                      <button
+                        type="button"
+                        onClick={() => onRevertReschedule(slot.id)}
+                        className="px-2.5 py-1 rounded-lg bg-[#1a2228] border border-slate-400/15 text-emerald-300 hover:text-white"
+                      >
+                        Restore
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 4. Filter Pills & Search */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        {/* Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           {[
             { id: "all", label: `All (${totalCount})` },
             { id: "pending", label: "Pending" },
-            { id: "completed", label: "Completed" },
-            { id: "doubt", label: `Doubts (${doubtsCount})`, color: "text-rose-400 border-rose-500/30" },
-            { id: "notes_pending", label: "Notes Pending", color: "text-amber-400" },
-            { id: "rescheduled", label: "Rescheduled", color: "text-orange-400" },
+            { id: "completed", label: `Done (${completedCount})` },
+            { id: "doubt", label: `Doubts (${doubtsCount})` },
+            { id: "rescheduled", label: `Shifted (${shiftedCount})` },
+            { id: "cancelled", label: `Cancelled (${cancelledCount})` },
           ].map((item) => (
             <button
               key={item.id}
+              type="button"
               onClick={() => setFilter(item.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all border ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap border ${
                 filter === item.id
-                  ? "bg-indigo-600 border-indigo-500 text-white shadow-sm"
-                  : "bg-slate-900/60 border-white/5 text-slate-400 hover:text-slate-200 hover:bg-slate-800/80"
-              } ${item.color || ""}`}
+                  ? "bg-emerald-500/20 border-emerald-400/30 text-emerald-200"
+                  : "bg-[#141a1e] border-slate-400/10 text-[#93a3a8] hover:text-[#e5eae8]"
+              }`}
             >
               {item.label}
             </button>
           ))}
         </div>
 
-        {/* Search */}
-        <div className="relative w-full sm:w-64">
-          <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+        <div className="relative w-full sm:w-60">
+          <i className="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-[#6f7f85] text-xs"></i>
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search topic or teacher..."
-            className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+            placeholder="Search topic or faculty..."
+            className="w-full pl-8 pr-3 py-1.5 rounded-xl glass-input text-xs"
           />
         </div>
       </div>
 
-      {/* 4. Active Slots List (Single Day View) */}
-      {viewMode === "single" ? (
-        loading ? (
-          <div className="glass-panel p-12 text-center text-slate-400 space-y-3">
-            <i className="fa-solid fa-spinner fa-spin text-2xl text-indigo-400"></i>
-            <p className="text-xs">Loading timetable slots...</p>
-          </div>
-        ) : filteredSlots.length === 0 ? (
-          slots.length === 0 && isSaturday ? (
-            <div className="glass-panel p-6 sm:p-8 text-center space-y-4 border border-rose-500/30 bg-gradient-to-b from-slate-900 to-rose-950/20 rounded-3xl shadow-xl">
-              <div className="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 mx-auto shadow-lg shadow-rose-500/10">
-                <i className="fa-solid fa-laptop-code text-2xl"></i>
-              </div>
-              <div className="space-y-1">
-                <span className="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold border border-rose-500/40 uppercase tracking-wider">
-                  Weekend Holiday • The Builder Day
-                </span>
-                <h3 className="text-lg sm:text-xl font-bold text-white pt-1">
-                  Saturday Deep MERN Sprint & Algorithm Logic
-                </h3>
-                <p className="text-xs text-slate-300 max-w-lg mx-auto leading-relaxed">
-                  Zero office commute today! Your coaching batch reserves Saturdays for project execution. Dive into your 3-Hour MERN sprint, conquer Striver's logic drills, and unwind with your Saturday Ubtan ritual.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl mx-auto pt-2 text-left">
-                <div className="p-3 rounded-xl bg-slate-950/80 border border-rose-500/30 space-y-1">
-                  <span className="text-[10px] text-rose-300 font-mono font-bold block">10:00 AM – 1:00 PM</span>
-                  <span className="text-xs font-bold text-white block">💻 3H MERN Project Sprint</span>
-                  <span className="text-[11px] text-slate-400 block">Auth, APIs, UI & GitHub commit</span>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-950/80 border border-indigo-500/30 space-y-1">
-                  <span className="text-[10px] text-indigo-300 font-mono font-bold block">04:00 PM – 5:30 PM</span>
-                  <span className="text-xs font-bold text-white block">🧩 10% Logic Marathon</span>
-                  <span className="text-[11px] text-slate-400 block">Striver A2Z Two-Pointers drill</span>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-950/80 border border-pink-500/30 space-y-1">
-                  <span className="text-[10px] text-pink-300 font-mono font-bold block">07:15 PM – 7:45 PM</span>
-                  <span className="text-xs font-bold text-white block">🥣 Saturday Ubtan Day #3</span>
-                  <span className="text-[11px] text-slate-400 block">10-min Besan pack + cool rinse</span>
-                </div>
-              </div>
-            </div>
-          ) : slots.length === 0 && isSunday ? (
-            <div className="glass-panel p-6 sm:p-8 text-center space-y-4 border border-amber-500/30 bg-gradient-to-b from-slate-900 to-amber-950/20 rounded-3xl shadow-xl">
-              <div className="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 mx-auto shadow-lg shadow-amber-500/10">
-                <i className="fa-solid fa-trophy text-2xl"></i>
-              </div>
-              <div className="space-y-1">
-                <span className="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold border border-amber-500/40 uppercase tracking-wider">
-                  Weekend Holiday • Champion Test Day
-                </span>
-                <h3 className="text-lg sm:text-xl font-bold text-white pt-1">
-                  Sunday Mock Test & 100% Guilt-Free Recharge
-                </h3>
-                <p className="text-xs text-slate-300 max-w-lg mx-auto leading-relaxed">
-                  Sunday is your exam simulation ritual: 60-minute Full-Length SSC CGL Tier-1 Mock Test + 45-minute error review in your Error Notebook. Once done, enjoy 100% guilt-free family time and rest from 1:00 PM onwards!
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl mx-auto pt-2 text-left">
-                <div className="p-3 rounded-xl bg-slate-950/80 border border-amber-500/30 space-y-1">
-                  <span className="text-[10px] text-amber-300 font-mono font-bold block">09:30 AM – 11:30 AM</span>
-                  <span className="text-xs font-bold text-white block">📝 Full Tier-1 Mock Test</span>
-                  <span className="text-[11px] text-slate-400 block">60m timed test + error review</span>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-950/80 border border-indigo-500/30 space-y-1">
-                  <span className="text-[10px] text-indigo-300 font-mono font-bold block">11:30 AM – 1:00 PM</span>
-                  <span className="text-xs font-bold text-white block">❓ Clear Vault Doubts</span>
-                  <span className="text-[11px] text-slate-400 block">Resolve weekly flagged questions</span>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-950/80 border border-emerald-500/30 space-y-1">
-                  <span className="text-[10px] text-emerald-300 font-mono font-bold block">01:00 PM Onwards</span>
-                  <span className="text-xs font-bold text-white block">🌿 100% Guilt-Free Rest</span>
-                  <span className="text-[11px] text-slate-400 block">Movies, family & complete recharge</span>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="glass-panel p-10 text-center space-y-3 border-dashed border-white/15">
-              <div className="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center text-slate-400 mx-auto">
-                <i className="fa-solid fa-mug-hot text-xl"></i>
-              </div>
-              <h3 className="text-sm font-semibold text-white">
-                {slots.length === 0 ? "No Batch Classes Scheduled for this Day" : "No classes match your filter"}
-              </h3>
-              <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
-                {slots.length === 0
-                  ? "This is a designated self-study / mock preparation window. Check tomorrow's schedule below or jump to the next coaching batch day!"
-                  : "Try switching the filter above or clearing the search query."}
-              </p>
-            </div>
-          )
-        ) : (
-          <div className="grid grid-cols-1 gap-3.5">
-            {filteredSlots.map((slot) => renderSlotCard(slot))}
-          </div>
-        )
+      {/* 5. Today's Class Cards */}
+      {loading ? (
+        <div className="glass-panel p-10 text-center text-[#93a3a8] text-xs">
+          Loading timetable...
+        </div>
+      ) : filteredSlots.length === 0 ? (
+        <div className="glass-panel p-10 text-center space-y-2 border-dashed border-slate-400/20">
+          <i className="fa-solid fa-mug-hot text-xl text-emerald-300/70"></i>
+          <h3 className="text-sm font-semibold text-[#e5eae8]">
+            {slots.length === 0 ? "No Classes Scheduled Today" : "No classes match this filter"}
+          </h3>
+          <p className="text-xs text-[#93a3a8] max-w-md mx-auto">
+            {slots.length === 0
+              ? "Use today for calm self-study, MERN Foundation, or weekend catch-up."
+              : "Try switching the filter or clearing your search."}
+          </p>
+        </div>
       ) : (
-        /* Multi-Day Upcoming Flow View */
-        <div className="space-y-6">
-          {threeDaysFlow.map((dayGroup) => (
-            <div key={dayGroup.date} className="glass-panel p-4 sm:p-5 space-y-3 border border-white/10">
-              <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-white tracking-wide uppercase font-mono">
-                      {dayGroup.formatted}
-                    </span>
-                    {dayGroup.isCurrent && (
-                      <span className="text-[10px] font-bold px-2 py-0.2 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                        Selected Day
+        <div className="grid grid-cols-1 gap-3">
+          {filteredSlots.map((slot) => {
+            const meta = SUBJECT_METADATA[slot.subjectId] || {};
+            const isCompleted = slot.status === "completed";
+            const isRescheduled = slot.status === "rescheduled";
+            const isCancelled = slot.status === "cancelled";
+            const isDoubt = slot.understanding === "doubt";
+            const isLive = !isCancelled && isSlotLiveNow(slot.timeSlot);
+
+            return (
+              <div
+                key={slot.id}
+                className={`glass-panel p-4 rounded-2xl border transition-all ${
+                  isCancelled
+                    ? "bg-[#14191d] border-rose-400/25 opacity-75"
+                    : isDoubt
+                    ? "border-rose-400/35"
+                    : isCompleted
+                    ? "border-emerald-400/25 opacity-85"
+                    : "border-slate-400/15"
+                } ${isLive ? "ring-1 ring-emerald-400/40" : ""}`}
+              >
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                  <div className="space-y-1.5 flex-1">
+                    <div className="flex items-center flex-wrap gap-2">
+                      <span className="text-xs font-mono px-2.5 py-0.5 rounded-lg bg-[#131a1e] border border-slate-400/15 text-[#cbd5d3]">
+                        {slot.timeSlot || "Scheduled"}
                       </span>
+
+                      {isLive && (
+                        <span className="px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-semibold text-emerald-300">
+                          LIVE NOW
+                        </span>
+                      )}
+
+                      <span className={`text-[11px] font-medium px-2.5 py-0.5 rounded-lg border ${meta.accentBg || "bg-slate-800 text-slate-300 border-slate-700"}`}>
+                        {slot.subject}
+                      </span>
+
+                      {isCancelled && (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-rose-500/15 border border-rose-400/30 text-rose-300">
+                          CANCELLED
+                        </span>
+                      )}
+
+                      {isRescheduled && (
+                        <span className="text-[10px] font-medium px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-200">
+                          Shifted {slot.rescheduledFromDate ? `from ${slot.rescheduledFromDate}` : ""}
+                        </span>
+                      )}
+
+                      <span className="text-xs text-[#93a3a8]">
+                        {slot.teacher}
+                      </span>
+                    </div>
+
+                    <h4 className={`text-sm sm:text-base font-semibold text-[#e5eae8] ${isCompleted || isCancelled ? "line-through text-[#93a3a8]" : ""}`}>
+                      {slot.topic}
+                    </h4>
+
+                    {slot.rescheduledReason && (
+                      <p className="text-[11px] text-amber-200/80">
+                        Note: {slot.rescheduledReason}
+                      </p>
+                    )}
+
+                    {slot.notes && (
+                      <p className="text-xs text-[#cbd5d3] bg-[#131a1e] p-2 rounded-lg border border-slate-400/10 line-clamp-2">
+                        📝 {slot.notes}
+                      </p>
                     )}
                   </div>
-                  <span className="text-[11px] text-slate-400">
-                    {dayGroup.slots.length} {dayGroup.slots.length === 1 ? "Class scheduled" : "Classes scheduled"}
-                  </span>
-                </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    onDateChange(dayGroup.date);
-                    setViewMode("single");
-                  }}
-                  className="px-2.5 py-1 rounded-lg bg-slate-800 border border-white/10 text-xs text-slate-300 hover:text-white hover:bg-slate-700"
-                >
-                  Focus Day →
-                </button>
+                  {/* Clean 4 Actions */}
+                  <div className="flex items-center flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onToggleComplete(slot.id, !isCompleted)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 border ${
+                        isCompleted
+                          ? "bg-emerald-500/20 border-emerald-400/35 text-emerald-200"
+                          : "bg-[#131a1e] border-slate-400/15 text-[#cbd5d3] hover:text-white"
+                      }`}
+                    >
+                      <i className={`fa-solid ${isCompleted ? "fa-circle-check" : "fa-circle"}`}></i>
+                      <span>{isCompleted ? "Done" : "Mark Done"}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = isDoubt ? "understood" : "doubt";
+                        onChangeUnderstanding(slot.id, next);
+                      }}
+                      className={`px-2.5 py-1.5 rounded-xl text-xs font-medium border ${
+                        isDoubt
+                          ? "bg-rose-500/20 border-rose-400/35 text-rose-200"
+                          : "bg-[#131a1e] border-slate-400/15 text-[#93a3a8] hover:text-rose-200"
+                      }`}
+                      title="Toggle Doubt"
+                    >
+                      <i className="fa-solid fa-circle-question mr-1"></i>
+                      <span>{isDoubt ? "Doubt" : "Doubt?"}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onOpenNoteModal(slot)}
+                      className={`px-2.5 py-1.5 rounded-xl text-xs font-medium border ${
+                        slot.notes
+                          ? "bg-teal-500/15 border-teal-400/30 text-teal-200"
+                          : "bg-[#131a1e] border-slate-400/15 text-[#93a3a8] hover:text-white"
+                      }`}
+                    >
+                      <i className="fa-solid fa-pen mr-1 text-[10px]"></i>
+                      <span>Note</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onOpenRescheduleModal(slot)}
+                      className="px-2.5 py-1.5 rounded-xl bg-[#131a1e] border border-slate-400/15 text-xs font-medium text-amber-200/90 hover:text-white flex items-center gap-1"
+                      title="Change timing, cancel, or shift date"
+                    >
+                      <i className="fa-solid fa-pen-to-square text-[11px]"></i>
+                      <span>Edit / Shift</span>
+                    </button>
+                  </div>
+                </div>
               </div>
-
-              {dayGroup.slots.length === 0 ? (
-                <p className="text-xs text-slate-500 py-3 text-center italic">
-                  No batch lectures scheduled for this date (Self-study & Revision)
-                </p>
-              ) : (
-                <div className="grid grid-cols-1 gap-3">
-                  {dayGroup.slots.map((slot) => renderSlotCard(slot))}
-                </div>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
-      {/* 5. 🌅 NEXT DAY & UPCOMING BATCH PREVIEW SECTION */}
-      <div className="glass-panel p-4 sm:p-5 bg-gradient-to-r from-slate-900 via-indigo-950/20 to-slate-900 border border-cyan-500/30 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 uppercase tracking-wider">
-                Advance Lookahead (Preview Only)
-              </span>
-              <h3 className="text-sm sm:text-base font-bold text-white tracking-tight flex items-center gap-2">
-                <span>Next Day:</span>
-                <span className="text-cyan-300 font-mono">{nextDayName}</span>
-              </h3>
-            </div>
-            <p className="text-xs text-slate-400 mt-1">
-              {nextDaySlots.length > 0
-                ? `${nextDaySlots.length} lecture(s) queued for ${nextDayName}. This advance preview allows you to sleep with peace of mind knowing what is next:`
-                : `No batch classes scheduled for ${nextDayName} (Designated Mock Test & Self-Study day).`}
-            </p>
+      {/* 5.5 Quiet 10-Min Quick Revision Due (only shown when doubts or 3d/7d recall items exist) */}
+      {revisionDueList.length > 0 && (
+        <div className="glass-panel p-4 rounded-2xl border border-amber-400/20 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-amber-200 flex items-center gap-1.5">
+              <i className="fa-solid fa-rotate-left text-[11px]"></i>
+              <span>10-Min Quick Revision Due ({revisionDueList.length})</span>
+            </span>
+            <span className="text-[10px] text-[#93a3a8]">Doubts &amp; 3-day / 7-day recall</span>
           </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {revisionDueList.map((rev) => (
+              <div
+                key={rev.id}
+                onClick={() => onOpenNoteModal(rev)}
+                className="px-3 py-2 rounded-xl bg-[#131a1e] border border-slate-400/10 hover:border-amber-400/30 cursor-pointer flex items-center justify-between gap-2 text-xs"
+              >
+                <span className="text-[#e5eae8] truncate">
+                  <strong className="text-amber-200 font-medium">{rev.subject}:</strong> {rev.topic}
+                </span>
+                <span className="text-[10px] text-[#93a3a8] shrink-0">
+                  {rev.understanding === "doubt" ? "Doubt" : rev.date}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
+      {/* 6. Quiet Tomorrow Lookahead */}
+      <div className="glass-panel p-4 rounded-2xl border border-slate-400/10 space-y-2.5">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold text-[#cbd5d3]">
+            Tomorrow ({nextDayName}): {nextDaySlots.length} {nextDaySlots.length === 1 ? "class" : "classes"}
+          </span>
           <button
             type="button"
             onClick={() => onDateChange(nextDayStr)}
-            className="px-3.5 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/30 text-xs font-semibold flex items-center gap-1.5 transition-all w-fit"
+            className="text-xs text-emerald-300 hover:underline font-medium"
           >
-            <span>Jump to {nextDayName}</span>
-            <i className="fa-solid fa-arrow-right text-[10px]"></i>
+            View Tomorrow →
           </button>
         </div>
 
-        {/* Next Day Slots Preview */}
-        {nextDaySlots.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            {nextDaySlots.map((ts) => {
-              const meta = SUBJECT_METADATA[ts.subjectId] || {};
-              const tsGuidance = getTopicGuidance(ts.topic, ts.subject, ts.teacher);
-              return (
-                <div
-                  key={ts.id}
-                  onClick={() => onOpenTopicDetailModal(ts)}
-                  className="p-3 rounded-xl bg-slate-950/70 border border-white/10 hover:border-cyan-500/40 cursor-pointer transition-all flex items-start justify-between gap-3 group"
-                >
-                  <div className="space-y-1.5 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
-                        {ts.timeSlot}
-                      </span>
-                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded border ${meta.accentBg || "bg-indigo-500/20 text-indigo-300"}`}>
-                        {ts.subject}
-                      </span>
-                      {tsGuidance.youtube && (
-                        <a
-                          href={tsGuidance.youtube.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="text-[10px] text-red-400 hover:text-red-300 flex items-center gap-1 font-medium bg-red-950/40 px-2 py-0.5 rounded border border-red-500/30 transition-all hover:bg-red-900/40"
-                          title={`Watch on ${tsGuidance.youtube.channel}`}
-                        >
-                          <i className="fa-brands fa-youtube text-[11px] text-red-400"></i>
-                          <span>{tsGuidance.youtube.channel}</span>
-                          <i className="fa-solid fa-arrow-up-right-from-square text-[8px] opacity-70"></i>
-                        </a>
-                      )}
-                    </div>
-                    <h5 className="text-xs font-bold text-white group-hover:text-cyan-300 transition-colors">
-                      {ts.topic}
-                    </h5>
-                    <p className="text-[10px] text-slate-400">
-                      Teacher: <span className="text-slate-300">{ts.teacher}</span>
-                    </p>
-                  </div>
-                  <i className="fa-solid fa-circle-info text-slate-500 group-hover:text-cyan-400 text-xs mt-1"></i>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="p-3 rounded-xl bg-slate-950/40 border border-white/5 text-xs text-slate-400 flex items-center justify-between">
-            <span>{nextDayName} is reserved for full-length mock simulation & self-study.</span>
-            <button
-              onClick={() => onDateChange(nextDayStr)}
-              className="text-cyan-400 hover:underline font-semibold"
-            >
-              Open Day →
-            </button>
-          </div>
-        )}
-
-        {/* Next Heavy Coaching Day Radar (e.g. Monday Oct 26) */}
-        {nextMajorBatchDay && nextMajorBatchDay.date !== nextDayStr && (
-          <div className="pt-2 border-t border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs">
-              <span className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-semibold text-[10px]">
-                NEXT FULL BATCH DAY
-              </span>
-              <span className="text-slate-300 font-bold">{nextMajorBatchDay.formatted}:</span>
-              <span className="text-indigo-300 font-mono font-bold">{nextMajorBatchDay.count} Classes</span>
-              <span className="text-slate-400 hidden md:inline">
-                ({nextMajorBatchDay.slots.map((s) => s.subject).slice(0, 3).join(", ")}...)
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onDateChange(nextMajorBatchDay.date)}
-              className="px-3 py-1 rounded-lg bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 hover:bg-indigo-600/50 text-xs font-semibold flex items-center gap-1.5 transition-all w-fit"
-            >
-              <span>Jump to {nextMajorBatchDay.formatted}</span>
-              <i className="fa-solid fa-arrow-right text-[10px]"></i>
-            </button>
+        {nextDaySlots.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {nextDaySlots.map((ts) => (
+              <div
+                key={ts.id}
+                className="px-3 py-2 rounded-xl bg-[#131a1e] border border-slate-400/10 flex items-center justify-between gap-2 text-xs"
+              >
+                <span className="text-[#e5eae8] truncate">
+                  <strong className="text-emerald-300 font-medium">{ts.subject}:</strong> {ts.topic}
+                </span>
+                <span className="text-[10px] font-mono text-[#93a3a8] shrink-0">{ts.timeSlot}</span>
+              </div>
+            ))}
           </div>
         )}
       </div>
     </div>
   );
-
-  // Helper to render individual slot card
-  function renderSlotCard(slot) {
-    const meta = SUBJECT_METADATA[slot.subjectId] || {};
-    const isCompleted = slot.status === "completed";
-    const isRescheduled = slot.status === "rescheduled";
-    const isDoubt = slot.understanding === "doubt";
-    const isUnderstood = slot.understanding === "understood";
-    const isPartial = slot.understanding === "partially";
-    const isLive = isSlotLiveNow(slot.timeSlot);
-    const guidance = getTopicGuidance(slot.topic, slot.subject, slot.teacher);
-
-    return (
-      <div
-        key={slot.id}
-        className={`glass-panel p-4 sm:p-4.5 rounded-2xl border transition-all relative overflow-hidden group ${
-          isDoubt
-            ? "bg-rose-950/25 border-rose-500/50 shadow-lg shadow-rose-950/30"
-            : isCompleted
-            ? "bg-slate-900/50 border-emerald-500/30 opacity-90"
-            : "bg-slate-900/80 border-white/10 hover:border-indigo-500/40 hover:bg-slate-800/70"
-        } ${isLive ? "ring-2 ring-emerald-500/50 shadow-emerald-950/40" : ""}`}
-      >
-        {/* Left Accent Bar */}
-        <div
-          className={`absolute left-0 top-0 bottom-0 w-1.5 ${
-            meta.color === "amber"
-              ? "bg-amber-500"
-              : meta.color === "sky"
-              ? "bg-sky-500"
-              : meta.color === "indigo"
-              ? "bg-indigo-500"
-              : meta.color === "rose"
-              ? "bg-rose-500"
-              : meta.color === "emerald"
-              ? "bg-emerald-500"
-              : meta.color === "teal"
-              ? "bg-teal-500"
-              : meta.color === "blue"
-              ? "bg-blue-500"
-              : meta.color === "violet"
-              ? "bg-violet-500"
-              : meta.color === "cyan"
-              ? "bg-cyan-400"
-              : "bg-fuchsia-500"
-          }`}
-        />
-
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pl-2">
-          {/* Slot Details - Clicking opens TopicDetailModal */}
-          <div
-            onClick={() => onOpenTopicDetailModal(slot)}
-            className="space-y-1.5 flex-1 cursor-pointer"
-            title="Click to view full syllabus breakdown, checklist, and shortcuts!"
-          >
-            {/* Badges Bar */}
-            <div className="flex items-center flex-wrap gap-2">
-              <span className="text-xs font-mono font-medium px-2.5 py-0.5 rounded-lg bg-slate-800/90 border border-white/10 text-slate-300 flex items-center gap-1.5">
-                <i className="fa-regular fa-clock text-slate-400 text-[10px]"></i>
-                {slot.timeSlot || "Scheduled Slot"}
-              </span>
-
-              {isLive && (
-                <span className="px-2 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-bold text-emerald-300 flex items-center gap-1">
-                  <span className="live-dot"></span> LIVE NOW
-                </span>
-              )}
-
-              <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-lg border ${meta.accentBg || "bg-indigo-500/20 text-indigo-300 border-indigo-500/30"}`}>
-                <i className={`fa-solid ${meta.icon || "fa-book"} mr-1 text-[10px]`}></i>
-                {slot.subject}
-              </span>
-
-              {isRescheduled && (
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center gap-1">
-                  <i className="fa-solid fa-clock-rotate-left"></i>
-                  Rescheduled {slot.rescheduledToDate ? `to ${slot.rescheduledToDate}` : ""}
-                </span>
-              )}
-
-              <span className="text-xs text-slate-400 flex items-center gap-1 ml-1">
-                <i className="fa-solid fa-chalkboard-user text-slate-500 text-[10px]"></i>
-                <span className="text-slate-300 font-medium">{slot.teacher}</span>
-              </span>
-            </div>
-
-            {/* Topic Title with Quick Action Indicator */}
-            <div className="flex items-center gap-2 flex-wrap">
-              <h4 className={`text-sm sm:text-base font-bold tracking-tight text-white group-hover:text-indigo-300 transition-colors ${isCompleted ? "line-through text-slate-400" : ""}`}>
-                {slot.topic}
-              </h4>
-              <span className="text-[10px] text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-md border border-indigo-500/20 opacity-0 group-hover:opacity-100 transition-opacity">
-                Click for details & checklist ↗
-              </span>
-            </div>
-
-            {/* Appended Recommended YouTube Lecture / Channel for this Topic */}
-            {guidance.youtube && (
-              <div className="pt-0.5 pb-0.5">
-                <a
-                  href={guidance.youtube.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-950/40 border border-red-500/30 text-red-300 hover:bg-red-900/50 hover:border-red-400 text-[11px] font-medium transition-all group/yt shadow-sm"
-                  title={`Watch "${guidance.youtube.title}" on YouTube`}
-                >
-                  <i className="fa-brands fa-youtube text-red-400 text-xs group-hover/yt:scale-110 transition-transform"></i>
-                  <span className="font-semibold text-white/90">{guidance.youtube.channel}:</span>
-                  <span className="text-red-200/90 truncate max-w-[200px] sm:max-w-[320px]">{guidance.youtube.title}</span>
-                  <i className="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-70"></i>
-                </a>
-              </div>
-            )}
-
-            {/* Key Subtopics / What you need to cover snippet */}
-            <div className="flex items-center gap-2 text-xs text-slate-400">
-              <span className="text-[11px] text-indigo-400 font-semibold shrink-0">
-                <i className="fa-solid fa-bullseye mr-1"></i>Cover:
-              </span>
-              <span className="text-[11px] text-slate-300 line-clamp-1">
-                {guidance.syllabus ? guidance.syllabus.slice(0, 2).join(" • ") : "Core theories & PYQs"}
-              </span>
-            </div>
-
-            {/* Rescheduled Explanation if present */}
-            {slot.rescheduledReason && (
-              <p className="text-[11px] text-amber-400/90 flex items-center gap-1">
-                <i className="fa-solid fa-info-circle text-[10px]"></i>
-                Reschedule Note: {slot.rescheduledReason}
-              </p>
-            )}
-
-            {/* User Notes Preview if written */}
-            {slot.notes && (
-              <div
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenNoteModal(slot);
-                }}
-                className="p-2 rounded-xl bg-slate-950/60 border border-white/5 text-xs text-slate-300 hover:border-indigo-500/40 transition-all font-mono line-clamp-2 max-w-2xl"
-              >
-                <span className="text-indigo-400 font-bold mr-1">📝 Notes:</span>
-                {slot.notes}
-              </div>
-            )}
-          </div>
-
-          {/* Interactive Control Buttons */}
-          <div className="flex items-center flex-wrap sm:flex-nowrap gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-white/5">
-            {/* View Details Button */}
-            <button
-              type="button"
-              onClick={() => onOpenTopicDetailModal(slot)}
-              className="px-2.5 py-1.5 rounded-xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-300 hover:bg-indigo-600/30 text-xs font-semibold flex items-center gap-1 transition-all"
-              title="View full topic breakdown and what to do"
-            >
-              <i className="fa-solid fa-circle-info text-xs"></i>
-              <span>Details</span>
-            </button>
-
-            {/* Notes Taken Toggle */}
-            <button
-              type="button"
-              onClick={() => onToggleNoteTaken(slot.id, !slot.isNoteTaken)}
-              className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all border ${
-                slot.isNoteTaken
-                  ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25"
-                  : "bg-slate-800/80 border-white/10 text-slate-400 hover:text-slate-200 hover:bg-slate-700"
-              }`}
-              title={slot.isNoteTaken ? "Notes are documented" : "Click to mark notes as taken"}
-            >
-              <i className={`fa-solid ${slot.isNoteTaken ? "fa-check text-emerald-400" : "fa-pen"}`}></i>
-              <span>{slot.isNoteTaken ? "Notes Taken" : "Note Pending"}</span>
-            </button>
-
-            {/* Comprehension Dropdown / Selector */}
-            <div className="flex items-center rounded-xl bg-slate-950/70 border border-white/10 p-0.5">
-              <button
-                type="button"
-                onClick={() => onChangeUnderstanding(slot.id, "understood")}
-                className={`px-2 py-1 rounded-lg text-xs font-medium transition-all ${
-                  isUnderstood
-                    ? "bg-emerald-600 text-white shadow-sm"
-                    : "text-slate-400 hover:text-slate-200"
-                }`}
-                title="Fully Understood"
-              >
-                <i className="fa-solid fa-check text-[10px] mr-1"></i> Understood
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangeUnderstanding(slot.id, "partially")}
-                className={`px-2 py-1 rounded-lg text-xs font-medium transition-all ${
-                  isPartial
-                    ? "bg-amber-600 text-white shadow-sm"
-                    : "text-slate-400 hover:text-slate-200"
-                }`}
-                title="Partially Understood"
-              >
-                Partial
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onChangeUnderstanding(slot.id, "doubt");
-                  onOpenNoteModal({ ...slot, understanding: "doubt" });
-                }}
-                className={`px-2 py-1 rounded-lg text-xs font-semibold transition-all ${
-                  isDoubt
-                    ? "bg-rose-600 text-white shadow-sm ring-1 ring-rose-400"
-                    : "text-rose-400 hover:bg-rose-500/15"
-                }`}
-                title="Not Understood / Need to Ask Teacher"
-              >
-                <i className="fa-solid fa-triangle-exclamation text-[10px] mr-1"></i> Doubt
-              </button>
-            </div>
-
-            {/* Note Drawer Button */}
-            <button
-              type="button"
-              onClick={() => onOpenNoteModal(slot)}
-              className={`p-2 rounded-xl text-xs font-medium border transition-all ${
-                slot.notes
-                  ? "bg-indigo-500/20 border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/30"
-                  : "bg-slate-800/80 border-white/10 text-slate-400 hover:text-white hover:bg-slate-700"
-              }`}
-              title="Open Notes & Doubts Pad"
-            >
-              <i className="fa-solid fa-file-pen text-xs"></i>
-            </button>
-
-            {/* Reschedule Button */}
-            <button
-              type="button"
-              onClick={() => onOpenRescheduleModal(slot)}
-              className="p-2 rounded-xl bg-slate-800/80 border border-white/10 text-xs font-medium text-slate-400 hover:text-amber-300 hover:bg-amber-500/10 hover:border-amber-500/30 transition-all"
-              title="Reschedule this class to another date"
-            >
-              <i className="fa-solid fa-clock-rotate-left text-xs"></i>
-            </button>
-
-            {/* Complete Button */}
-            <button
-              type="button"
-              onClick={() => onToggleComplete(slot.id, !isCompleted)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm ${
-                isCompleted
-                  ? "bg-emerald-600 hover:bg-emerald-500 text-white"
-                  : "bg-slate-800 hover:bg-slate-700 border border-white/10 text-slate-300 hover:text-white"
-              }`}
-            >
-              <i className={`fa-solid ${isCompleted ? "fa-circle-check" : "fa-circle"}`}></i>
-              <span>{isCompleted ? "Done" : "Mark Done"}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
 }

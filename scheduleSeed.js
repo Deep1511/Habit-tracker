@@ -1,15 +1,41 @@
 /**
  * Comprehensive Timetable & Schedule Master Seed
- * Extracted with 100% precision from the 2-page Study Plan PDF
- * Dual-Track Preparation: Govt Competitive Exam (9 Subjects + Teachers) + MERN Stack & DSA
+ * Extracted from the 26-page SSC CGL New Batch Timetable PDF (Starts Dec 23, 2026)
+ * Includes exact batch timings, faculty names, and MERN Foundation focus.
  */
 
+const BATCH_VERSION = "ssc_2026_12_23";
+
 const SUBJECT_METADATA = {
+  polity: {
+    id: "polity",
+    name: "Polity",
+    teacher: "Pawan Sir",
+    timeSlot: "08:00 AM - 09:00 AM",
+    category: "polity",
+    icon: "fa-scale-balanced",
+    color: "blue",
+    bgGradient: "from-blue-500/20 to-indigo-500/10",
+    accentBorder: "border-blue-500/40",
+    badgeColor: "bg-blue-500/20 text-blue-300 border-blue-500/30",
+  },
+  english: {
+    id: "english",
+    name: "English",
+    teacher: "Bharti Ma'am",
+    timeSlot: "09:00 AM - 10:00 AM",
+    category: "english",
+    icon: "fa-book-open",
+    color: "rose",
+    bgGradient: "from-rose-500/20 to-pink-500/10",
+    accentBorder: "border-rose-500/40",
+    badgeColor: "bg-rose-500/20 text-rose-300 border-rose-500/30",
+  },
   arithmetic_maths: {
     id: "arithmetic_maths",
     name: "Arithmetic Maths",
     teacher: "Tarun Pratap Singh Sir",
-    timeSlot: "09:45 AM - 11:15 AM",
+    timeSlot: "10:02 AM - 10:59 AM",
     category: "maths",
     icon: "fa-calculator",
     color: "amber",
@@ -20,8 +46,8 @@ const SUBJECT_METADATA = {
   advanced_maths: {
     id: "advanced_maths",
     name: "Advanced Maths",
-    teacher: "Pushpendra Kr. Sharma Sir",
-    timeSlot: "09:45 AM - 11:15 AM",
+    teacher: "Pushpendra Kumar Sir",
+    timeSlot: "11:02 AM - 11:59 AM",
     category: "advanced_maths",
     icon: "fa-shapes",
     color: "sky",
@@ -29,11 +55,23 @@ const SUBJECT_METADATA = {
     accentBorder: "border-sky-500/40",
     badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/30",
   },
+  economy: {
+    id: "economy",
+    name: "Economy",
+    teacher: "Arun Sir",
+    timeSlot: "12:00 PM - 01:00 PM",
+    category: "economy",
+    icon: "fa-chart-line",
+    color: "violet",
+    bgGradient: "from-violet-500/20 to-purple-500/10",
+    accentBorder: "border-violet-500/40",
+    badgeColor: "bg-violet-500/20 text-violet-300 border-violet-500/30",
+  },
   reasoning: {
     id: "reasoning",
     name: "Reasoning",
     teacher: "Sahil Tiwari Sir",
-    timeSlot: "11:30 AM - 01:00 PM",
+    timeSlot: "01:02 PM - 01:59 PM",
     category: "reasoning",
     icon: "fa-brain",
     color: "indigo",
@@ -41,23 +79,23 @@ const SUBJECT_METADATA = {
     accentBorder: "border-indigo-500/40",
     badgeColor: "bg-indigo-500/20 text-indigo-300 border-indigo-500/30",
   },
-  english: {
-    id: "english",
-    name: "English Grammar & Vocab",
-    teacher: "Bharti Ma'am",
-    timeSlot: "05:45 AM - 06:30 AM",
-    category: "english",
-    icon: "fa-book-open",
-    color: "rose",
-    bgGradient: "from-rose-500/20 to-pink-500/10",
-    accentBorder: "border-rose-500/40",
-    badgeColor: "bg-rose-500/20 text-rose-300 border-rose-500/30",
+  general_science: {
+    id: "general_science",
+    name: "General Science",
+    teacher: "Sneha Ma'am",
+    timeSlot: "02:02 PM - 02:59 PM",
+    category: "science",
+    icon: "fa-flask-vial",
+    color: "fuchsia",
+    bgGradient: "from-fuchsia-500/20 to-rose-500/10",
+    accentBorder: "border-fuchsia-500/40",
+    badgeColor: "bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30",
   },
   history: {
     id: "history",
     name: "History",
-    teacher: "Arun Tanwar Sir",
-    timeSlot: "09:45 AM - 11:15 AM",
+    teacher: "Arun Sir",
+    timeSlot: "03:00 PM - 04:00 PM",
     category: "history",
     icon: "fa-landmark",
     color: "emerald",
@@ -68,8 +106,8 @@ const SUBJECT_METADATA = {
   geography: {
     id: "geography",
     name: "Geography",
-    teacher: "Navdeep Singh Sir",
-    timeSlot: "11:30 AM - 01:00 PM",
+    teacher: "Navdeep Sir",
+    timeSlot: "04:00 PM - 05:00 PM",
     category: "geography",
     icon: "fa-earth-americas",
     color: "teal",
@@ -77,47 +115,11 @@ const SUBJECT_METADATA = {
     accentBorder: "border-teal-500/40",
     badgeColor: "bg-teal-500/20 text-teal-300 border-teal-500/30",
   },
-  polity: {
-    id: "polity",
-    name: "Polity",
-    teacher: "Pawan Moral Sir",
-    timeSlot: "09:45 AM - 11:15 AM",
-    category: "polity",
-    icon: "fa-scale-balanced",
-    color: "blue",
-    bgGradient: "from-blue-500/20 to-indigo-500/10",
-    accentBorder: "border-blue-500/40",
-    badgeColor: "bg-blue-500/20 text-blue-300 border-blue-500/30",
-  },
-  economy: {
-    id: "economy",
-    name: "Economy",
-    teacher: "Somya Prakash Sir",
-    timeSlot: "11:30 AM - 01:00 PM",
-    category: "economy",
-    icon: "fa-chart-line",
-    color: "violet",
-    bgGradient: "from-violet-500/20 to-purple-500/10",
-    accentBorder: "border-violet-500/40",
-    badgeColor: "bg-violet-500/20 text-violet-300 border-violet-500/30",
-  },
-  general_science: {
-    id: "general_science",
-    name: "General Science (Chem/Bio/Phys)",
-    teacher: "Neeraj Kumawat Sir",
-    timeSlot: "11:30 AM - 01:00 PM",
-    category: "science",
-    icon: "fa-flask-vial",
-    color: "fuchsia",
-    bgGradient: "from-fuchsia-500/20 to-rose-500/10",
-    accentBorder: "border-fuchsia-500/40",
-    badgeColor: "bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30",
-  },
   mern_dsa: {
     id: "mern_dsa",
-    name: "MERN Dev & Projects (40%)",
-    teacher: "Production Dev & Portfolio",
-    timeSlot: "02:00 PM - 04:00 PM",
+    name: "MERN Foundation & Practice",
+    teacher: "Self-Paced Foundation",
+    timeSlot: "08:00 PM - 08:45 PM",
     category: "mern",
     icon: "fa-code",
     color: "cyan",
@@ -127,832 +129,783 @@ const SUBJECT_METADATA = {
   },
 };
 
-// Raw Schedule entries from the PDF
+// Helper to expand [date, topic] tuples cleanly
+function expandEntries(subjectId, pairs) {
+  return pairs.map(([date, topic]) => ({ date, subjectId, topic }));
+}
+
+// 1. Advanced Maths — Pushpendra Kumar (11:02 AM - 11:59 AM)
+const ADVANCED_MATHS_ENTRIES = expandEntries("advanced_maths", [
+  ["2026-12-23", "Algebra - 1"],
+  ["2026-12-24", "Algebra - 2"],
+  ["2026-12-28", "Algebra - 3"],
+  ["2026-12-29", "Algebra - 4"],
+  ["2026-12-30", "Algebra - 5"],
+  ["2026-12-31", "Algebra - 6"],
+  ["2027-01-04", "Algebra - 7"],
+  ["2027-01-05", "Algebra - 8"],
+  ["2027-01-06", "Algebra - 9"],
+  ["2027-01-07", "Algebra - 10"],
+  ["2027-01-11", "Algebra - 11"],
+  ["2027-01-12", "Algebra - 12"],
+  ["2027-01-13", "Algebra - 13"],
+  ["2027-01-14", "Algebra - 14"],
+  ["2027-01-18", "Algebra - 15"],
+  ["2027-01-19", "Algebra - 16"],
+  ["2027-01-20", "Algebra - 17"],
+  ["2027-01-21", "Algebra - 18"],
+  ["2027-01-25", "Algebra - 19"],
+  ["2027-01-27", "Algebra - 20"],
+  ["2027-01-28", "Algebra - 21"],
+  ["2027-02-01", "Algebra - 22"],
+  ["2027-02-02", "Algebra - 23"],
+  ["2027-02-03", "Algebra - 24"],
+  ["2027-02-04", "Trigonometry - 1"],
+  ["2027-02-08", "Trigonometry - 2"],
+  ["2027-02-09", "Trigonometry - 3"],
+  ["2027-02-10", "Trigonometry - 4"],
+  ["2027-02-11", "Trigonometry - 5"],
+  ["2027-02-15", "Trigonometry - 6"],
+  ["2027-02-16", "Trigonometry - 7"],
+  ["2027-02-17", "Trigonometry - 8"],
+  ["2027-02-18", "Trigonometry - 9"],
+  ["2027-02-19", "Trigonometry - 10"],
+  ["2027-02-22", "Trigonometry - 11"],
+  ["2027-02-23", "Trigonometry - 12"],
+  ["2027-02-24", "Trigonometry - 13"],
+  ["2027-02-25", "Trigonometry - 14"],
+  ["2027-02-26", "Trigonometry - 15"],
+  ["2027-03-01", "Trigonometry - 16"],
+  ["2027-03-02", "Trigonometry - 17"],
+  ["2027-03-03", "Trigonometry - 18"],
+  ["2027-03-04", "Height and Distance 1"],
+  ["2027-03-05", "Height and Distance 2"],
+  ["2027-03-08", "Height and Distance 3"],
+  ["2027-03-09", "Height and Distance 4"],
+  ["2027-03-10", "Height and Distance 5"],
+  ["2027-03-11", "Height and Distance 6"],
+  ["2027-03-12", "Geometry - 1"],
+  ["2027-03-15", "Geometry - 2"],
+  ["2027-03-16", "Geometry - 3"],
+  ["2027-03-17", "Geometry - 4"],
+  ["2027-03-18", "Geometry - 5"],
+  ["2027-03-19", "Geometry - 6"],
+  ["2027-03-23", "Geometry - 7"],
+  ["2027-03-24", "Geometry - 8"],
+  ["2027-03-25", "Geometry - 9"],
+  ["2027-03-26", "Geometry - 10"],
+  ["2027-03-29", "Geometry - 11"],
+  ["2027-03-30", "Geometry - 12"],
+  ["2027-03-31", "Geometry - 13"],
+  ["2027-04-01", "Geometry - 14"],
+  ["2027-04-02", "Geometry - 15"],
+  ["2027-04-05", "Geometry - 16"],
+  ["2027-04-06", "Geometry - 17"],
+  ["2027-04-07", "Geometry - 18"],
+  ["2027-04-08", "Geometry - 19"],
+  ["2027-04-09", "Geometry - 20"],
+  ["2027-04-12", "Geometry - 21"],
+  ["2027-04-13", "Geometry - 22"],
+  ["2027-04-14", "Geometry - 23"],
+  ["2027-04-15", "Geometry - 24"],
+  ["2027-04-16", "Geometry - 25"],
+  ["2027-04-19", "Geometry - 26"],
+  ["2027-04-20", "Geometry - 27"],
+  ["2027-04-21", "Geometry - 28"],
+  ["2027-04-22", "Geometry - 29"],
+  ["2027-04-23", "Geometry - 30"],
+  ["2027-04-26", "Geometry - 31"],
+  ["2027-04-27", "Geometry - 32"],
+  ["2027-04-28", "Geometry - 33"],
+  ["2027-04-29", "Geometry - 34"],
+  ["2027-04-30", "Geometry - 35"],
+  ["2027-05-03", "Geometry - 36"],
+  ["2027-05-04", "Geometry - 37"],
+  ["2027-05-05", "Geometry - 38"],
+  ["2027-05-06", "Geometry - 39"],
+  ["2027-05-07", "Geometry - 40"],
+  ["2027-05-10", "Mensuration (2D) - 1"],
+  ["2027-05-11", "Mensuration (2D) - 2"],
+  ["2027-05-12", "Mensuration (2D) - 3"],
+  ["2027-05-13", "Mensuration (2D) - 4"],
+  ["2027-05-14", "Mensuration (2D) - 5"],
+  ["2027-05-17", "Mensuration (2D) - 6"],
+  ["2027-05-18", "Mensuration (2D) - 7"],
+  ["2027-05-19", "Mensuration (2D) - 8"],
+  ["2027-05-20", "Mensuration (2D) - 9"],
+  ["2027-05-21", "Mensuration (2D) - 10"],
+  ["2027-05-24", "Mensuration (2D) - 11"],
+  ["2027-05-25", "Mensuration (2D) - 12"],
+  ["2027-05-26", "Mensuration (3D) - 1"],
+  ["2027-05-27", "Mensuration (3D) - 2"],
+  ["2027-05-28", "Mensuration (3D) - 3"],
+  ["2027-05-31", "Mensuration (3D) - 4"],
+  ["2027-06-01", "Mensuration (3D) - 5"],
+  ["2027-06-02", "Mensuration (3D) - 6"],
+  ["2027-06-03", "Mensuration (3D) - 7"],
+  ["2027-06-04", "Mensuration (3D) - 8"],
+  ["2027-06-07", "Mensuration (3D) - 9"],
+  ["2027-06-08", "Mensuration (3D) - 10"],
+  ["2027-06-09", "Mensuration (3D) - 11"],
+  ["2027-06-10", "Mensuration (3D) - 12"],
+  ["2027-06-11", "Mensuration (3D) - 13"],
+  ["2027-06-14", "Mensuration (3D) - 14"],
+  ["2027-06-15", "Mensuration (3D) - 15"],
+  ["2027-06-16", "Mensuration (3D) - 16"],
+  ["2027-06-17", "Co-ordinate Geometry - 1"],
+  ["2027-06-18", "Co-ordinate Geometry - 2"],
+  ["2027-06-21", "Co-ordinate Geometry - 3"],
+  ["2027-06-22", "Co-ordinate Geometry - 4"],
+  ["2027-06-23", "Co-ordinate Geometry - 5"],
+  ["2027-06-24", "Co-ordinate Geometry - 6"],
+  ["2027-06-25", "Co-ordinate Geometry - 7"],
+  ["2027-06-28", "Co-ordinate Geometry - 8"],
+  ["2027-06-29", "Number System - 1"],
+  ["2027-06-30", "Number System - 2"],
+  ["2027-07-01", "Number System - 3"],
+  ["2027-07-02", "Number System - 4"],
+  ["2027-07-05", "Number System - 5"],
+  ["2027-07-06", "Number System - 6"],
+  ["2027-07-07", "Number System - 7"],
+  ["2027-07-08", "Number System - 8"],
+  ["2027-07-09", "Number System - 9"],
+  ["2027-07-12", "Number System - 10"],
+  ["2027-07-13", "Number System - 11"],
+  ["2027-07-14", "Number System - 12"],
+  ["2027-07-15", "LCM & HCF - 1"],
+  ["2027-07-16", "LCM & HCF - 2"],
+  ["2027-07-19", "LCM & HCF - 3"],
+  ["2027-07-20", "LCM & HCF - 4"],
+  ["2027-07-21", "LCM & HCF - 5"],
+  ["2027-07-22", "LCM & HCF - 6"],
+  ["2027-07-23", "Simplification & Approximation - 1"],
+  ["2027-07-26", "Simplification & Approximation - 2"],
+  ["2027-07-27", "Simplification & Approximation - 3"],
+  ["2027-07-28", "Simplification & Approximation - 4"],
+  ["2027-07-29", "Simplification & Approximation - 5"],
+  ["2027-07-30", "Simplification & Approximation - 6"],
+  ["2027-08-02", "Simplification & Approximation - 7"],
+  ["2027-08-03", "Simplification & Approximation - 8"],
+  ["2027-08-04", "Data Interpretation 1"],
+  ["2027-08-05", "Data Interpretation 2"],
+  ["2027-08-06", "Data Interpretation 3"],
+  ["2027-08-09", "Data Interpretation 4"],
+  ["2027-08-10", "Data Interpretation 5"],
+  ["2027-08-11", "Data Interpretation 6"],
+  ["2027-08-12", "Data Interpretation 7"],
+  ["2027-08-13", "Data Interpretation 8"],
+  ["2027-08-16", "Statistics 1"],
+  ["2027-08-17", "Statistics 2"],
+  ["2027-08-18", "Statistics 3"],
+  ["2027-08-19", "Statistics 4"],
+  ["2027-08-20", "Statistics 5"],
+]);
+
+// 2. Arithmetic Maths — Tarun Pratap Singh (10:02 AM - 10:59 AM)
+const ARITHMETIC_MATHS_ENTRIES = expandEntries("arithmetic_maths", [
+  ["2027-01-06", "Percentage 1"],
+  ["2027-01-07", "Percentage 2"],
+  ["2027-01-08", "Percentage 3"],
+  ["2027-01-11", "Percentage 4"],
+  ["2027-01-12", "Percentage 5"],
+  ["2027-01-13", "Percentage 6"],
+  ["2027-01-14", "Percentage 7"],
+  ["2027-01-15", "Percentage 8"],
+  ["2027-01-18", "Percentage 9"],
+  ["2027-01-19", "Percentage 10"],
+  ["2027-01-20", "Percentage 11"],
+  ["2027-01-21", "Percentage 12"],
+  ["2027-01-25", "Percentage 13"],
+  ["2027-01-27", "Simple Interest 1"],
+  ["2027-01-28", "Simple Interest 2"],
+  ["2027-02-01", "Simple Interest 3"],
+  ["2027-02-02", "Simple Interest 4"],
+  ["2027-02-03", "Simple Interest 5"],
+  ["2027-02-04", "Simple Interest 6"],
+  ["2027-02-08", "Simple Interest 7"],
+  ["2027-02-09", "Simple Interest 8"],
+  ["2027-02-10", "Compound Interest 1"],
+  ["2027-02-11", "Compound Interest 2"],
+  ["2027-02-15", "Compound Interest 3"],
+  ["2027-02-16", "Compound Interest 4"],
+  ["2027-02-17", "Compound Interest 5"],
+  ["2027-02-18", "Compound Interest 6"],
+  ["2027-02-19", "Compound Interest 7"],
+  ["2027-02-22", "Compound Interest 8"],
+  ["2027-02-23", "Compound Interest 9"],
+  ["2027-02-24", "Installment 1"],
+  ["2027-02-25", "Installment 2"],
+  ["2027-02-26", "Installment 3"],
+  ["2027-03-01", "Installment 4"],
+  ["2027-03-02", "Profit & Loss 1"],
+  ["2027-03-03", "Profit & Loss 2"],
+  ["2027-03-04", "Profit & Loss 3"],
+  ["2027-03-05", "Profit & Loss 4"],
+  ["2027-03-08", "Profit & Loss 5"],
+  ["2027-03-09", "Profit & Loss 6"],
+  ["2027-03-10", "Profit & Loss 7"],
+  ["2027-03-11", "Profit & Loss 8"],
+  ["2027-03-12", "Profit & Loss 9"],
+  ["2027-03-15", "Discount 1"],
+  ["2027-03-16", "Discount 2"],
+  ["2027-03-17", "Discount 3"],
+  ["2027-03-18", "Discount 4"],
+  ["2027-03-19", "Discount 5"],
+  ["2027-03-23", "Discount 6"],
+  ["2027-03-24", "Discount 7"],
+  ["2027-03-25", "Dishonest Shopkeeper 1"],
+  ["2027-03-26", "Dishonest Shopkeeper 2"],
+  ["2027-03-29", "Dishonest Shopkeeper 3"],
+  ["2027-03-30", "Time & Work 1"],
+  ["2027-03-31", "Time & Work 2"],
+  ["2027-04-01", "Time & Work 3"],
+  ["2027-04-02", "Time & Work 4"],
+  ["2027-04-05", "Time & Work 5"],
+  ["2027-04-06", "Time & Work 6"],
+  ["2027-04-07", "Time & Work 7"],
+  ["2027-04-08", "Time & Work 8"],
+  ["2027-04-09", "Time & Work 9"],
+  ["2027-04-12", "Time & Work 10"],
+  ["2027-04-13", "Pipe & Cistern 1"],
+  ["2027-04-14", "Pipe & Cistern 2"],
+  ["2027-04-15", "Pipe & Cistern 3"],
+  ["2027-04-16", "Pipe & Cistern 4"],
+  ["2027-04-19", "Pipe & Cistern 5"],
+  ["2027-04-20", "Time, Speed & Distance 1"],
+  ["2027-04-21", "Time, Speed & Distance 2"],
+  ["2027-04-22", "Time, Speed & Distance 3"],
+  ["2027-04-23", "Time, Speed & Distance 4"],
+  ["2027-04-26", "Time, Speed & Distance 5"],
+  ["2027-04-27", "Time, Speed & Distance 6"],
+  ["2027-04-28", "Time, Speed & Distance 7"],
+  ["2027-04-29", "Time, Speed & Distance 8"],
+  ["2027-04-30", "Time, Speed & Distance 9"],
+  ["2027-05-03", "Time, Speed & Distance 10"],
+  ["2027-05-04", "Time, Speed & Distance 11"],
+  ["2027-05-05", "Boat & Stream 1"],
+  ["2027-05-06", "Boat & Stream 2"],
+  ["2027-05-07", "Boat & Stream 3"],
+  ["2027-05-10", "Boat & Stream 4"],
+  ["2027-05-11", "Train 1"],
+  ["2027-05-12", "Train 2"],
+  ["2027-05-13", "Train 3"],
+  ["2027-05-14", "Train 4"],
+  ["2027-05-17", "Mixture & Alligation 1"],
+  ["2027-05-18", "Mixture & Alligation 2"],
+  ["2027-05-19", "Mixture & Alligation 3"],
+  ["2027-05-20", "Mixture & Alligation 4"],
+  ["2027-05-21", "Mixture & Alligation 5"],
+  ["2027-05-24", "Mixture & Alligation 6"],
+  ["2027-05-25", "Mixture & Alligation 7"],
+  ["2027-05-26", "Mixture & Alligation 8"],
+  ["2027-05-27", "Average 1"],
+  ["2027-05-28", "Average 2"],
+  ["2027-05-31", "Average 3"],
+  ["2027-06-01", "Average 4"],
+  ["2027-06-02", "Average 5"],
+  ["2027-06-03", "Average 6"],
+  ["2027-06-04", "Ratio and Proportion 1"],
+  ["2027-06-07", "Ratio and Proportion 2"],
+  ["2027-06-08", "Ratio and Proportion 3"],
+  ["2027-06-09", "Ratio and Proportion 4"],
+  ["2027-06-10", "Ratio and Proportion 5"],
+  ["2027-06-11", "Ratio and Proportion 6"],
+  ["2027-06-12", "Ratio and Proportion 7"],
+  ["2027-06-13", "Ratio and Proportion 8"],
+  ["2027-06-14", "Partnership 1"],
+  ["2027-06-15", "Partnership 2"],
+  ["2027-06-16", "Partnership 3"],
+  ["2027-06-17", "Partnership 4"],
+  ["2027-06-18", "Problem on Ages 1"],
+  ["2027-06-21", "Problem on Ages 2"],
+  ["2027-06-22", "Problem on Ages 3"],
+  ["2027-06-23", "Problem on Ages 4"],
+  ["2027-06-24", "Problem on Ages 5"],
+]);
+
+// 3. Reasoning — Sahil Tiwari (01:02 PM - 01:59 PM)
+const REASONING_ENTRIES = expandEntries("reasoning", [
+  ["2026-12-23", "Blood Relation - 1"],
+  ["2026-12-28", "Blood Relation - 2"],
+  ["2026-12-29", "Blood Relation - 3"],
+  ["2026-12-30", "Ranking & Comparison"],
+  ["2027-01-07", "Order & Ranking - 1"],
+  ["2027-01-08", "Order & Ranking - 2"],
+  ["2027-01-11", "Dice"],
+  ["2027-01-12", "Cube"],
+  ["2027-01-13", "Direction - 1"],
+  ["2027-01-14", "Direction - 2"],
+  ["2027-01-15", "Direction - 3"],
+  ["2027-01-18", "Seating Arrangement - 1"],
+  ["2027-01-22", "Seating Arrangement - 2"],
+  ["2027-01-25", "Seating Arrangement - 3"],
+  ["2027-01-27", "Puzzle - 1"],
+  ["2027-01-28", "Puzzle - 2"],
+  ["2027-01-29", "Puzzle - 3"],
+  ["2027-02-01", "Inequality - 1"],
+  ["2027-02-02", "Inequality - 2"],
+  ["2027-02-03", "Venn Diagram - 1"],
+  ["2027-02-04", "Venn Diagram - 2"],
+  ["2027-02-05", "Syllogism - 1"],
+  ["2027-02-08", "Syllogism - 2"],
+  ["2027-02-09", "Syllogism - 3"],
+  ["2027-02-10", "Mathematical Operation"],
+  ["2027-02-11", "Arithmetical Reasoning"],
+  ["2027-02-12", "Clock - 1"],
+  ["2027-02-15", "Clock - 2"],
+  ["2027-02-16", "Calendar - 1"],
+  ["2027-02-17", "Calendar - 2"],
+  ["2027-02-18", "Calendar - 3"],
+  ["2027-02-19", "Figure Counting - 1"],
+  ["2027-02-22", "Figure Counting - 2"],
+  ["2027-02-23", "Mirror Water Image"],
+  ["2027-02-24", "Paper Cutting"],
+  ["2027-02-25", "Embedded Figure"],
+  ["2027-02-26", "Figure Series"],
+  ["2027-03-01", "Logical Reasoning - 1"],
+  ["2027-03-02", "Logical Reasoning - 2"],
+  ["2027-03-03", "Logical Reasoning - 3"],
+  ["2027-03-04", "Decision Making"],
+  ["2027-03-05", "Data Sufficiency"],
+  ["2027-03-08", "Alphabetical Series - 1"],
+  ["2027-03-09", "Alphabetical Series - 2"],
+  ["2027-03-10", "Alphabetical Series - 3"],
+  ["2027-03-11", "Coding Decoding - 1"],
+  ["2027-03-12", "Coding Decoding - 2"],
+  ["2027-03-15", "Coding Decoding - 3"],
+  ["2027-03-16", "Coding Decoding - 4"],
+  ["2027-03-17", "Analogy - 1"],
+  ["2027-03-18", "Analogy - 2"],
+  ["2027-03-19", "Analogy - 3"],
+  ["2027-03-23", "Odd One Out - 1"],
+  ["2027-03-24", "Odd One Out - 2"],
+  ["2027-03-25", "Odd One Out - 3"],
+  ["2027-03-26", "Series - 1"],
+  ["2027-03-29", "Series - 2"],
+  ["2027-03-30", "Missing Number"],
+  ["2027-03-31", "Dictionary Words"],
+  ["2027-04-01", "Logical order"],
+]);
+
+// 4. General Science — Sneha Ma'am (02:02 PM - 02:59 PM)
+const GENERAL_SCIENCE_ENTRIES = expandEntries("general_science", [
+  // Physics
+  ["2026-12-23", "Physics: Units & Measurements"],
+  ["2026-12-28", "Physics: Motion & Laws of Motion - 1"],
+  ["2026-12-29", "Physics: Motion & Laws of Motion - 2"],
+  ["2026-12-30", "Physics: Work, Energy & Machines - 1"],
+  ["2027-01-07", "Physics: Work, Energy & Machines - 2"],
+  ["2027-01-08", "Physics: Gravitation & Pressure"],
+  ["2027-01-11", "Physics: Heat & Temperature"],
+  ["2027-01-12", "Physics: Heat Transfer"],
+  ["2027-01-13", "Physics: Light & Optics - 1"],
+  ["2027-01-14", "Physics: Light & Optics - 2"],
+  ["2027-01-15", "Physics: Light & Optics - 3"],
+  ["2027-01-18", "Physics: Human Eye"],
+  ["2027-01-22", "Physics: Sound - 1"],
+  ["2027-01-25", "Physics: Sound - 2"],
+  ["2027-01-27", "Physics: Sound - 3"],
+  ["2027-01-28", "Physics: Electricity - 1"],
+  ["2027-01-29", "Physics: Electricity - 2"],
+  ["2027-02-01", "Physics: Magnetism - 1"],
+  ["2027-02-02", "Physics: Magnetism - 2"],
+  ["2027-02-03", "Physics: Modern Physics"],
+  ["2027-02-04", "Physics: Scientific Instruments & Discoveries"],
+  ["2027-02-05", "Physics: Test & Discussion - 1"],
+  ["2027-02-08", "Physics: Test & Discussion - 2"],
+  // Biology
+  ["2027-02-09", "Biology: Cell Biology"],
+  ["2027-02-10", "Biology: Cell Division & Tissues"],
+  ["2027-02-11", "Biology: Classification of Living Organisms - 1"],
+  ["2027-02-12", "Biology: Classification of Living Organisms - 2"],
+  ["2027-02-15", "Biology: Nutrition & Digestive System - 1"],
+  ["2027-02-16", "Biology: Nutrition & Digestive System - 2"],
+  ["2027-02-17", "Biology: Respiratory System - 1"],
+  ["2027-02-18", "Biology: Respiratory System - 2"],
+  ["2027-02-19", "Biology: Circulatory System"],
+  ["2027-02-22", "Biology: Excretory System & Skeleton"],
+  ["2027-02-23", "Biology: Nervous System & Sense Organs"],
+  ["2027-02-24", "Biology: Endocrine System"],
+  ["2027-02-25", "Biology: Reproductive System - 1"],
+  ["2027-02-26", "Biology: Reproductive System - 2"],
+  ["2027-03-01", "Biology: Nutrition & Deficiency Diseases - 1"],
+  ["2027-03-02", "Biology: Nutrition & Deficiency Diseases - 2"],
+  ["2027-03-03", "Biology: Human Diseases - 1"],
+  ["2027-03-04", "Biology: Human Diseases - 2"],
+  ["2027-03-05", "Biology: Immunity & Blood - 1"],
+  ["2027-03-08", "Biology: Immunity & Blood - 2"],
+  ["2027-03-09", "Biology: Plant Biology - 1"],
+  ["2027-03-10", "Biology: Plant Biology - 2"],
+  ["2027-03-11", "Biology: Plant Biology - 3"],
+  ["2027-03-12", "Biology: Genetics & Evolution - 1"],
+  ["2027-03-15", "Biology: Genetics & Evolution - 2"],
+  ["2027-03-16", "Biology: Test & Discussion - 1"],
+  ["2027-03-17", "Biology: Test & Discussion - 2"],
+  // Chemistry
+  ["2027-03-18", "Chemistry: Matter & Its Properties"],
+  ["2027-03-19", "Chemistry: Atomic Structure - 1"],
+  ["2027-03-23", "Chemistry: Atomic Structure - 2"],
+  ["2027-03-24", "Chemistry: Elements, Compounds & Mixtures"],
+  ["2027-03-25", "Chemistry: Periodic Table - 1"],
+  ["2027-03-26", "Chemistry: Periodic Table - 2"],
+  ["2027-03-29", "Chemistry: Periodic Table - 3"],
+  ["2027-03-30", "Chemistry: Chemical Bonding - 1"],
+  ["2027-03-31", "Chemistry: Chemical Bonding - 2"],
+  ["2027-04-01", "Chemistry: Chemical Bonding - 3"],
+  ["2027-04-02", "Chemistry: Chemical Reactions - 1"],
+  ["2027-04-05", "Chemistry: Chemical Reactions - 2"],
+  ["2027-04-06", "Chemistry: Acids, Bases & Salts - 1"],
+  ["2027-04-07", "Chemistry: Acids, Bases & Salts - 2"],
+  ["2027-04-08", "Chemistry: Acids, Bases & Salts - 3"],
+  ["2027-04-09", "Chemistry: Metals & Non-Metals - 1"],
+  ["2027-04-12", "Chemistry: Metals & Non-Metals - 2"],
+  ["2027-04-13", "Chemistry: Carbon & Its Compounds"],
+  ["2027-04-14", "Chemistry: Fuels & Combustion"],
+  ["2027-04-15", "Chemistry: Important Chemical Substances"],
+  ["2027-04-16", "Chemistry: Everyday Chemistry - 1"],
+  ["2027-04-19", "Chemistry: Everyday Chemistry - 2"],
+  ["2027-04-20", "Chemistry: Chemistry in Daily Life"],
+  ["2027-04-21", "Chemistry: Environmental Chemistry - 1"],
+  ["2027-04-22", "Chemistry: Environmental Chemistry - 2"],
+  ["2027-04-23", "Chemistry: Test & Discussion - 1"],
+  ["2027-04-26", "Chemistry: Test & Discussion - 2"],
+]);
+
+// 5. Polity — Pawan Sir (08:00 AM - 09:00 AM)
+const POLITY_ENTRIES = expandEntries("polity", [
+  ["2027-01-22", "Historical Background of Constitution"],
+  ["2027-01-25", "Constitution Making"],
+  ["2027-01-27", "Salient Features of Constitution"],
+  ["2027-01-28", "Union, Territory & Citizenship - 1"],
+  ["2027-01-29", "Union, Territory & Citizenship - 2"],
+  ["2027-02-01", "Fundamental Rights - 1"],
+  ["2027-02-02", "Fundamental Rights - 2"],
+  ["2027-02-03", "DPSP & Fundamental Duties - 1"],
+  ["2027-02-04", "DPSP & Fundamental Duties - 2"],
+  ["2027-02-05", "Constitutional Amendments"],
+  ["2027-02-08", "Polity: Test & Discussion - 1"],
+  ["2027-02-09", "President & Vice President - 1"],
+  ["2027-02-10", "President & Vice President - 2"],
+  ["2027-02-11", "Prime Minister & Council of Ministers - 1"],
+  ["2027-02-12", "Prime Minister & Council of Ministers - 2"],
+  ["2027-02-15", "Parliament - 1"],
+  ["2027-02-16", "Parliament - 2"],
+  ["2027-02-17", "Parliamentary Procedures"],
+  ["2027-02-18", "Supreme Court & High Courts - 1"],
+  ["2027-02-19", "Supreme Court & High Courts - 2"],
+  ["2027-02-22", "State Government - 1"],
+  ["2027-02-23", "State Government - 2"],
+  ["2027-02-24", "State Government - 3"],
+  ["2027-02-25", "Centre-State Relations - 1"],
+  ["2027-02-26", "Centre-State Relations - 2"],
+  ["2027-03-01", "Emergency Provisions"],
+  ["2027-03-02", "Constitutional Bodies - 1"],
+  ["2027-03-03", "Constitutional Bodies - 2"],
+  ["2027-03-04", "Constitutional Bodies - 3"],
+  ["2027-03-05", "Non-Constitutional Bodies - 1"],
+  ["2027-03-08", "Non-Constitutional Bodies - 2"],
+  ["2027-03-09", "Local Self Government - 1"],
+  ["2027-03-10", "Local Self Government - 2"],
+  ["2027-03-11", "Local Self Government - 3"],
+  ["2027-03-12", "Important Constitutional Provisions - 1"],
+  ["2027-03-15", "Important Constitutional Provisions - 2"],
+  ["2027-03-16", "Polity: Test & Discussion - 2"],
+  ["2027-03-17", "Polity: Test & Discussion - 3"],
+]);
+
+// 6. Geography — Navdeep Sir (04:00 PM - 05:00 PM)
+const GEOGRAPHY_ENTRIES = expandEntries("geography", [
+  ["2027-01-22", "Geographical Location of India"],
+  ["2027-01-25", "Physical Features of India"],
+  ["2027-01-27", "Indian Drainage System - 1"],
+  ["2027-01-28", "Indian Drainage System - 2"],
+  ["2027-01-29", "Indian Drainage System - 3"],
+  ["2027-02-01", "Major River Systems of India - 1"],
+  ["2027-02-02", "Major River Systems of India - 2"],
+  ["2027-02-03", "Lakes, Waterfalls & Dams"],
+  ["2027-02-04", "Climate of India - 1"],
+  ["2027-02-05", "Climate of India - 2"],
+  ["2027-02-08", "Soils of India - 1"],
+  ["2027-02-09", "Soils of India - 2"],
+  ["2027-02-10", "Natural Vegetation & Forests - 1"],
+  ["2027-02-11", "Natural Vegetation & Forests - 2"],
+  ["2027-02-12", "Wildlife & Protected Areas"],
+  ["2027-02-15", "Wetlands & Biodiversity"],
+  ["2027-02-16", "Indian Agriculture - 1"],
+  ["2027-02-17", "Indian Agriculture - 2"],
+  ["2027-02-18", "Major Crops & Green Revolution - 1"],
+  ["2027-02-19", "Major Crops & Green Revolution - 2"],
+  ["2027-02-22", "Minerals & Energy Resources - 1"],
+  ["2027-02-23", "Minerals & Energy Resources - 2"],
+  ["2027-02-24", "Industries of India"],
+  ["2027-02-25", "Transport System of India - 1"],
+  ["2027-02-26", "Transport System of India - 2"],
+  ["2027-03-01", "Population & Human Geography - 1"],
+  ["2027-03-02", "Population & Human Geography - 2"],
+  ["2027-03-03", "States & Geographical Locations - 1"],
+  ["2027-03-04", "States & Geographical Locations - 2"],
+  ["2027-03-05", "Universe & Solar System - 1"],
+  ["2027-03-08", "Universe & Solar System - 2"],
+  ["2027-03-09", "Universe & Solar System - 3"],
+  ["2027-03-10", "Earth & Its Movements"],
+  ["2027-03-11", "Latitudes & Longitudes - 1"],
+  ["2027-03-12", "Latitudes & Longitudes - 2"],
+  ["2027-03-15", "Interior of Earth"],
+  ["2027-03-16", "Rocks & Earth Movements - 1"],
+  ["2027-03-17", "Rocks & Earth Movements - 2"],
+  ["2027-03-18", "Plate Tectonics"],
+  ["2027-03-19", "Major Landforms"],
+  ["2027-03-23", "Atmosphere - 1"],
+  ["2027-03-24", "Atmosphere - 2"],
+  ["2027-03-25", "Weather & Atmospheric Conditions - 1"],
+  ["2027-03-26", "Weather & Atmospheric Conditions - 2"],
+  ["2027-03-29", "Oceans & Oceanic Movements - 1"],
+  ["2027-03-30", "Oceans & Oceanic Movements - 2"],
+  ["2027-03-31", "Seas & Water Bodies"],
+  ["2027-04-01", "World Geography - 1"],
+  ["2027-04-02", "World Geography - 2"],
+  ["2027-04-05", "World Geography - 3"],
+  ["2027-04-06", "Major Geographical Features of the World - 1"],
+  ["2027-04-07", "Major Geographical Features of the World - 2"],
+  ["2027-04-08", "Major Geographical Features of the World - 3"],
+  ["2027-04-09", "World Climate & Vegetation - 1"],
+  ["2027-04-12", "World Climate & Vegetation - 2"],
+]);
+
+// 7. Economy — Arun Sir (12:00 PM - 01:00 PM)
+const ECONOMY_ENTRIES = expandEntries("economy", [
+  ["2027-01-22", "Basic Concepts of Economics"],
+  ["2027-01-25", "National Income - 1"],
+  ["2027-01-27", "National Income - 2"],
+  ["2027-01-28", "Economic Growth & Development - 1"],
+  ["2027-01-29", "Economic Growth & Development - 2"],
+  ["2027-02-01", "Poverty & Unemployment - 1"],
+  ["2027-02-02", "Poverty & Unemployment - 2"],
+  ["2027-02-03", "Poverty & Unemployment - 3"],
+  ["2027-02-04", "Inflation & Price Indices - 1"],
+  ["2027-02-05", "Inflation & Price Indices - 2"],
+  ["2027-02-08", "Inflation & Price Indices - 3"],
+  ["2027-02-09", "Money & Banking - 1"],
+  ["2027-02-10", "Money & Banking - 2"],
+  ["2027-02-11", "RBI & Monetary Policy - 1"],
+  ["2027-02-12", "RBI & Monetary Policy - 2"],
+  ["2027-02-15", "Financial Institutions - 1"],
+  ["2027-02-16", "Financial Institutions - 2"],
+  ["2027-02-17", "Government Budget & Taxation - 1"],
+  ["2027-02-18", "Government Budget & Taxation - 2"],
+  ["2027-02-19", "Government Budget & Taxation - 3"],
+  ["2027-02-22", "Economic Planning in India - 1"],
+  ["2027-02-23", "Economic Planning in India - 2"],
+  ["2027-02-24", "Indian Economy & Sectors - 1"],
+  ["2027-02-25", "Indian Economy & Sectors - 2"],
+  ["2027-02-26", "Indian Economy & Sectors - 3"],
+  ["2027-03-01", "Government Schemes & Financial Inclusion - 1"],
+  ["2027-03-02", "Government Schemes & Financial Inclusion - 2"],
+  ["2027-03-03", "Government Schemes & Financial Inclusion - 3"],
+  ["2027-03-04", "International Trade & Economic Reforms - 1"],
+  ["2027-03-05", "International Trade & Economic Reforms - 2"],
+  ["2027-03-08", "Economy: Test & Discussion - 1"],
+  ["2027-03-09", "Economy: Test & Discussion - 2"],
+]);
+
+// 8. History — Arun Sir (03:00 PM - 04:00 PM)
+const HISTORY_ENTRIES = expandEntries("history", [
+  // Medieval History
+  ["2026-12-23", "Medieval: Early Medieval India"],
+  ["2026-12-24", "Medieval: Arab & Turkish Invasions"],
+  ["2027-01-04", "Medieval: Delhi Sultanate - 1"],
+  ["2027-01-05", "Medieval: Delhi Sultanate - 2"],
+  ["2027-01-06", "Medieval: Delhi Sultanate - 3"],
+  ["2027-01-07", "Medieval: Delhi Sultanate - 4"],
+  ["2027-01-11", "Medieval: Delhi Sultanate - 5"],
+  ["2027-01-12", "Medieval: Vijayanagara & Bahmani Kingdoms - 1"],
+  ["2027-01-13", "Medieval: Vijayanagara & Bahmani Kingdoms - 2"],
+  ["2027-01-14", "Medieval: Mughal Empire - 1"],
+  ["2027-01-18", "Medieval: Mughal Empire - 2"],
+  ["2027-01-19", "Medieval: Mughal Empire - 3"],
+  ["2027-01-20", "Medieval: Mughal Empire - 4"],
+  ["2027-01-21", "Medieval: Mughal Empire - 5"],
+  ["2027-02-02", "Medieval: Later Mughals & Marathas - 1"],
+  ["2027-02-03", "Medieval: Later Mughals & Marathas - 2"],
+  ["2027-02-04", "Medieval: Bhakti & Sufi Movements"],
+  ["2027-02-05", "Medieval: Regional Kingdoms"],
+  ["2027-02-08", "Medieval History: Test & Discussion"],
+  // Modern History
+  ["2027-02-09", "Modern: Arrival of Europeans - 1"],
+  ["2027-02-10", "Modern: Arrival of Europeans - 2"],
+  ["2027-02-11", "Modern: British Administration & Policies - 1"],
+  ["2027-02-15", "Modern: British Administration & Policies - 2"],
+  ["2027-02-16", "Modern: Revolt of 1857 - 1"],
+  ["2027-02-17", "Modern: Revolt of 1857 - 2"],
+  ["2027-02-18", "Modern: Socio-Religious Reform Movements"],
+  ["2027-02-19", "Modern: Indian National Congress - 1"],
+  ["2027-02-22", "Modern: Indian National Congress - 2"],
+  ["2027-02-23", "Modern: Extremist & Revolutionary Movements - 1"],
+  ["2027-02-24", "Modern: Extremist & Revolutionary Movements - 2"],
+  ["2027-02-25", "Modern: Gandhian Era - 1"],
+  ["2027-02-26", "Modern: Gandhian Era - 2"],
+  ["2027-03-01", "Modern: Gandhian Era - 3"],
+  ["2027-03-02", "Modern: Gandhian Era - 4"],
+  ["2027-03-03", "Modern: Freedom Movement (1930-1947) - 1"],
+  ["2027-03-04", "Modern: Freedom Movement (1930-1947) - 2"],
+  ["2027-03-05", "Modern: Freedom Movement (1930-1947) - 3"],
+  ["2027-03-08", "Modern: Freedom Movement (1930-1947) - 4"],
+  ["2027-03-09", "Modern History: Test & Discussion"],
+  // Ancient History
+  ["2027-03-10", "Ancient: Indus Valley Civilization - 1"],
+  ["2027-03-11", "Ancient: Indus Valley Civilization - 2"],
+  ["2027-03-12", "Ancient: Vedic Period - 1"],
+  ["2027-03-15", "Ancient: Vedic Period - 2"],
+  ["2027-03-16", "Ancient: Mahajanapadas & Magadha - 1"],
+  ["2027-03-17", "Ancient: Mahajanapadas & Magadha - 2"],
+  ["2027-03-18", "Ancient: Jainism"],
+  ["2027-03-19", "Ancient: Buddhism"],
+  ["2027-03-23", "Ancient: Mauryan Empire - 1"],
+  ["2027-03-24", "Ancient: Mauryan Empire - 2"],
+  ["2027-03-25", "Ancient: Post-Mauryan Period"],
+  ["2027-03-26", "Ancient: Gupta & Post-Gupta Period - 1"],
+  ["2027-03-29", "Ancient: Gupta & Post-Gupta Period - 2"],
+]);
+
+// 9. English — Bharti Ma'am (09:00 AM - 10:00 AM)
+const ENGLISH_ENTRIES = expandEntries("english", [
+  ["2027-01-25", "Introduction"],
+  ["2027-01-27", "Fundamentals of English"],
+  ["2027-01-28", "Parts of Speech"],
+  ["2027-02-01", "Sentences"],
+  ["2027-02-02", "Clauses & Phrases"],
+  ["2027-02-03", "Noun - 1"],
+  ["2027-02-04", "Noun - 2"],
+  ["2027-02-08", "Noun - 3"],
+  ["2027-02-09", "Noun - 4"],
+  ["2027-02-10", "Verb - 1"],
+  ["2027-02-11", "Verb - 2"],
+  ["2027-02-15", "Verb - 3"],
+  ["2027-02-16", "Verb - 4"],
+  ["2027-02-17", "Tenses - 1"],
+  ["2027-02-18", "Tenses - 2"],
+  ["2027-02-19", "Tenses - 3"],
+  ["2027-02-22", "Tenses - 4"],
+  ["2027-02-23", "Tenses (Conditional Sentence) - 1"],
+  ["2027-02-24", "Tenses (Conditional Sentence) - 2"],
+  ["2027-02-25", "Subject-Verb Agreement - 1"],
+  ["2027-02-26", "Subject-Verb Agreement - 2"],
+  ["2027-03-01", "Subject-Verb Agreement - 3"],
+  ["2027-03-02", "Subject-Verb Agreement - 4"],
+  ["2027-03-03", "Question Tags"],
+  ["2027-03-04", "Articles & Determiners - 1"],
+  ["2027-03-05", "Articles & Determiners - 2"],
+  ["2027-03-08", "Preposition - 1"],
+  ["2027-03-09", "Preposition - 2"],
+  ["2027-03-10", "Preposition - 3"],
+  ["2027-03-11", "Conjunction - 1"],
+  ["2027-03-12", "Conjunction - 2"],
+  ["2027-03-15", "Active & Passive Voice - 1"],
+  ["2027-03-16", "Active & Passive Voice - 2"],
+  ["2027-03-17", "Active & Passive Voice - 3"],
+  ["2027-03-18", "Active & Passive Voice - 4"],
+  ["2027-03-19", "Direct & Indirect Speech - 1"],
+  ["2027-03-23", "Direct & Indirect Speech - 2"],
+  ["2027-03-24", "Direct & Indirect Speech - 3"],
+  ["2027-03-25", "Direct & Indirect Speech - 4"],
+  ["2027-03-26", "Pronoun - 1"],
+  ["2027-03-29", "Pronoun - 2"],
+  ["2027-03-30", "Pronoun - 3"],
+  ["2027-03-31", "Adjective - 1"],
+  ["2027-04-01", "Adjective - 2"],
+  ["2027-04-02", "Adjective - 3"],
+  ["2027-04-05", "Adverb - 1"],
+  ["2027-04-06", "Adverb - 2"],
+  ["2027-04-07", "Synonyms & Antonyms - 1"],
+  ["2027-04-08", "Synonyms & Antonyms - 2"],
+  ["2027-04-09", "Synonyms & Antonyms - 3"],
+  ["2027-04-12", "Synonyms & Antonyms - 4"],
+  ["2027-04-13", "Synonyms & Antonyms - 5"],
+  ["2027-04-14", "Synonyms & Antonyms - 6"],
+  ["2027-04-15", "One Word Substitution - 1"],
+  ["2027-04-16", "One Word Substitution - 2"],
+  ["2027-04-19", "One Word Substitution - 3"],
+  ["2027-04-20", "One Word Substitution - 4"],
+  ["2027-04-21", "Idioms & Phrases - 1"],
+  ["2027-04-22", "Idioms & Phrases - 2"],
+  ["2027-04-23", "Idioms & Phrases - 3"],
+  ["2027-04-26", "Idioms & Phrases - 4"],
+  ["2027-04-27", "Spelling Correction - 1"],
+  ["2027-04-28", "Spelling Correction - 2"],
+  ["2027-04-29", "Phrasal Verbs & Word Usage - 1"],
+  ["2027-04-30", "Phrasal Verbs & Word Usage - 2"],
+  ["2027-05-03", "Phrasal Verbs & Word Usage - 3"],
+  ["2027-05-04", "Para Jumbles - 1"],
+  ["2027-05-05", "Para Jumbles - 2"],
+  ["2027-05-06", "Para Jumbles - 3"],
+  ["2027-05-07", "Para Jumbles - 4"],
+  ["2027-05-10", "Cloze Test - 1"],
+  ["2027-05-11", "Cloze Test - 2"],
+  ["2027-05-12", "Cloze Test - 3"],
+  ["2027-05-13", "Reading Comprehension - 1"],
+  ["2027-05-14", "Reading Comprehension - 2"],
+  ["2027-05-17", "Reading Comprehension - 3"],
+  ["2027-05-18", "Reading Comprehension - 4"],
+  ["2027-05-19", "Sentence Rearrangement - 1"],
+  ["2027-05-20", "Sentence Rearrangement - 2"],
+  ["2027-05-21", "Error Spotting - 1"],
+  ["2027-05-24", "Error Spotting - 2"],
+  ["2027-05-25", "Sentence Improvement - 1"],
+  ["2027-05-26", "Sentence Improvement - 2"],
+  ["2027-05-27", "Fill in the Blanks - 1"],
+  ["2027-05-28", "Fill in the Blanks - 2"],
+  ["2027-05-31", "Sentence Completion"],
+  ["2027-06-01", "Full-Length Mock & Discussion - 1"],
+  ["2027-06-02", "Full-Length Mock & Discussion - 2"],
+  ["2027-06-03", "Full-Length Mock & Discussion - 3"],
+]);
+
 const PDF_TIMETABLE_ENTRIES = [
-  // 21-Oct-26 Wed
-  { date: "2026-10-21", subjectId: "reasoning", topic: "Orientation" },
-
-  // 22-Oct-26 Thu
-  { date: "2026-10-22", subjectId: "polity", topic: "Introduction", customTime: "4:00 PM - 5:00 PM" },
-  { date: "2026-10-22", subjectId: "english", topic: "Introduction & Subject Verb Agreement" },
-
-  // 23-Oct-26 Fri
-  { date: "2026-10-23", subjectId: "arithmetic_maths", topic: "Simplification 1" },
-  { date: "2026-10-23", subjectId: "english", topic: "voice part-2" },
-
-  // 24-Oct-26 Sat (Today)
-  { date: "2026-10-24", subjectId: "mern_dsa", topic: "MERN Project 1: Full-Stack Architecture, Monorepo Setup & MongoDB Connection", customTime: "10:00 AM - 11:30 AM" },
-
-  // 25-Oct-26 Sun
-  { date: "2026-10-25", subjectId: "mern_dsa", topic: "MERN Project 1: User Auth System with JWT HttpOnly Cookies + 10% Logic: Two-Pointer Pair Sum", customTime: "10:00 AM - 11:30 AM" },
-
-  // 26-Oct-26 Mon
-  { date: "2026-10-26", subjectId: "english", topic: "spellings" },
-  { date: "2026-10-26", subjectId: "history", topic: "Pre-Historic Age + Indus Valley Civilization" },
-  { date: "2026-10-26", subjectId: "arithmetic_maths", topic: "Simplification 2" },
-  { date: "2026-10-26", subjectId: "mern_dsa", topic: "MERN Project 1: Product Schema & MongoDB Compound Indexing + 10% Logic: Sliding Window Max Subarray" },
-
-  // 27-Oct-26 Tue
-  { date: "2026-10-27", subjectId: "english", topic: "vocabulary" },
-  { date: "2026-10-27", subjectId: "arithmetic_maths", topic: "Simplification 3" },
-  { date: "2026-10-27", subjectId: "mern_dsa", topic: "MERN Project 1: Cart State Management with Redux Toolkit + 10% Logic: Hash Map Frequency" },
-
-  // 28-Oct-26 Wed
-  { date: "2026-10-28", subjectId: "history", topic: "Vedic Age (Early + Later)" },
-  { date: "2026-10-28", subjectId: "arithmetic_maths", topic: "Simplification 4" },
-  { date: "2026-10-28", subjectId: "mern_dsa", topic: "MERN Project 1: Razorpay / Stripe Payment Gateway Integration & Webhook Security" },
-
-  // 29-Oct-26 Thu
-  { date: "2026-10-29", subjectId: "arithmetic_maths", topic: "Simplification 5" },
-  { date: "2026-10-29", subjectId: "mern_dsa", topic: "MERN Project 1: Order Processing Pipeline & PDF Invoices + 10% Logic: Valid Parentheses" },
-
-  // 30-Oct-26 Fri
-  { date: "2026-10-30", subjectId: "english", topic: "vocabulary part-2" },
-  { date: "2026-10-30", subjectId: "history", topic: "Buddhism + Jainism + Other Sects" },
-  { date: "2026-10-30", subjectId: "arithmetic_maths", topic: "Simplification 6" },
-  { date: "2026-10-30", subjectId: "reasoning", topic: "Clock" },
-  { date: "2026-10-30", subjectId: "mern_dsa", topic: "MERN Machine Coding: Autocomplete Search Bar with Debounce & Keyboard Navigation" },
-
-  // 02-Nov-26 Mon
-  { date: "2026-11-02", subjectId: "english", topic: "narration part-1" },
-  { date: "2026-11-02", subjectId: "history", topic: "Mahajanapadas + Mauryan Empire" },
-  { date: "2026-11-02", subjectId: "arithmetic_maths", topic: "Simplification 7" },
-  { date: "2026-11-02", subjectId: "reasoning", topic: "Clock" },
-  { date: "2026-11-02", subjectId: "mern_dsa", topic: "MERN Machine Coding: High-Performance Infinite Scroll with IntersectionObserver" },
-
-  // 03-Nov-26 Tue
-  { date: "2026-11-03", subjectId: "english", topic: "narration part 2" },
-  { date: "2026-11-03", subjectId: "arithmetic_maths", topic: "Simplification 8" },
-  { date: "2026-11-03", subjectId: "reasoning", topic: "Clock" },
-  { date: "2026-11-03", subjectId: "mern_dsa", topic: "MERN Project 2: Real-Time Chat Engine with Socket.io Rooms & Redis Pub/Sub" },
-
-  // 04-Nov-26 Wed
-  { date: "2026-11-04", subjectId: "english", topic: "narration final" },
-  { date: "2026-11-04", subjectId: "history", topic: "Post-Mauryan (Shunga, Kushan, Satavahana) + Gupta Empire" },
-  { date: "2026-11-04", subjectId: "arithmetic_maths", topic: "Simplification 9" },
-  { date: "2026-11-04", subjectId: "reasoning", topic: "Calendar" },
-  { date: "2026-11-04", subjectId: "mern_dsa", topic: "MERN Project 2: Offline Message Sync, Unread Badges & WebSockets Reconnection" },
-
-  // 05-Nov-26 Thu
-  { date: "2026-11-05", subjectId: "english", topic: "narration practise" },
-  { date: "2026-11-05", subjectId: "arithmetic_maths", topic: "Simplification 10" },
-  { date: "2026-11-05", subjectId: "general_science", topic: "Chemistry: Atomic structure-1" },
-  { date: "2026-11-05", subjectId: "reasoning", topic: "Calendar" },
-  { date: "2026-11-05", subjectId: "mern_dsa", topic: "MERN Performance: Redis Cache-Aside Layer & Express Rate Limiter Middleware" },
-
-  // 06-Nov-26 Fri
-  { date: "2026-11-06", subjectId: "english", topic: "homonyms" },
-  { date: "2026-11-06", subjectId: "history", topic: "Post-Gupta + South Indian Kingdoms (Chola, Chalukya, Pallava)" },
-  { date: "2026-11-06", subjectId: "arithmetic_maths", topic: "Surds and Indices 1" },
-  { date: "2026-11-06", subjectId: "general_science", topic: "Chemistry: Periodic table--1" },
-  { date: "2026-11-06", subjectId: "geography", topic: "Introduction" },
-  { date: "2026-11-06", subjectId: "reasoning", topic: "Calendar" },
-  { date: "2026-11-06", subjectId: "mern_dsa", topic: "MERN Deployment: Frontend to Vercel, Backend to Render/AWS, SSL & Custom Domains" },
-
-  // 09-Nov-26 Mon
-  { date: "2026-11-09", subjectId: "history", topic: "Delhi Sultanate — Slave + Khilji Dynasty" },
-  { date: "2026-11-09", subjectId: "general_science", topic: "Chemistry: Periodic table--2" },
-  { date: "2026-11-09", subjectId: "mern_dsa", topic: "Naukri & Portfolio Proof: Deploy Live App URLs & Write Recruiter-Facing READMEs" },
-
-  // 10-Nov-26 Tue
-  { date: "2026-11-10", subjectId: "english", topic: "preposition part 1" },
-  { date: "2026-11-10", subjectId: "arithmetic_maths", topic: "Surds and Indices 2" },
-  { date: "2026-11-10", subjectId: "general_science", topic: "Chemistry: Periodic table--3" },
-  { date: "2026-11-10", subjectId: "reasoning", topic: "Figure Counting" },
-  { date: "2026-11-10", subjectId: "mern_dsa", topic: "MERN Machine Coding: Interactive Kanban Board with Drag-and-Drop & LocalStorage" },
-
-  // 11-Nov-26 Wed
-  { date: "2026-11-11", subjectId: "english", topic: "preposition part -2" },
-  { date: "2026-11-11", subjectId: "economy", topic: "Market Structure" },
-  { date: "2026-11-11", subjectId: "history", topic: "Delhi Sultanate — Tughlaq, Sayyid, Lodi" },
-  { date: "2026-11-11", subjectId: "arithmetic_maths", topic: "Surds and Indices 3" },
-  { date: "2026-11-11", subjectId: "general_science", topic: "Chemistry: Chemical bonding -1" },
-  { date: "2026-11-11", subjectId: "reasoning", topic: "Figure Counting" },
-  { date: "2026-11-11", subjectId: "mern_dsa", topic: "MERN Project 3: Micro-SaaS AI Document/Resume Analyzer with OpenAI API Streaming" },
-
-  // 12-Nov-26 Thu
-  { date: "2026-11-12", subjectId: "english", topic: "phrasal verbs" },
-  { date: "2026-11-12", subjectId: "economy", topic: "Types of Goods" },
-  { date: "2026-11-12", subjectId: "arithmetic_maths", topic: "Surds and Indices 4" },
-  { date: "2026-11-12", subjectId: "general_science", topic: "Chemistry: Chemical bonding -2" },
-  { date: "2026-11-12", subjectId: "geography", topic: "Himalaya Mountains - 1" },
-  { date: "2026-11-12", subjectId: "reasoning", topic: "Mirror Water Image" },
-  { date: "2026-11-12", subjectId: "mern_dsa", topic: "MERN Backend: Advanced MongoDB Aggregation Pipelines ($lookup, $group, $facet)" },
-
-  // 13-Nov-26 Fri
-  { date: "2026-11-13", subjectId: "polity", topic: "Basics of Polity" },
-  { date: "2026-11-13", subjectId: "english", topic: "preposition final" },
-  { date: "2026-11-13", subjectId: "history", topic: "Mughal Empire — Babur, Humayun, Akbar" },
-  { date: "2026-11-13", subjectId: "arithmetic_maths", topic: "Average 1" },
-  { date: "2026-11-13", subjectId: "general_science", topic: "Chemistry: Metal, non-metal and alloys-1" },
-  { date: "2026-11-13", subjectId: "geography", topic: "Himalaya Mountains - 2" },
-  { date: "2026-11-13", subjectId: "reasoning", topic: "Paper Cutting" },
-  { date: "2026-11-13", subjectId: "mern_dsa", topic: "MERN Project 4: Role-Based Access Control (RBAC) Admin Portal & Audit Logs" },
-
-
-  // 16-Nov-26 Mon
-  { date: "2026-11-16", subjectId: "polity", topic: "Making of the Constitution" },
-  { date: "2026-11-16", subjectId: "english", topic: "conjunction" },
-  { date: "2026-11-16", subjectId: "economy", topic: "Law of Demand & Supply" },
-  { date: "2026-11-16", subjectId: "history", topic: "Mughal Empire — Jahangir, Shah Jahan, Aurangzeb" },
-  { date: "2026-11-16", subjectId: "arithmetic_maths", topic: "Average 2" },
-  { date: "2026-11-16", subjectId: "general_science", topic: "Chemistry: Metal, non-metal and alloys-2" },
-  { date: "2026-11-16", subjectId: "geography", topic: "Peaks & Passes In Himalaya" },
-  { date: "2026-11-16", subjectId: "reasoning", topic: "Embedded Figure" },
-  { date: "2026-11-16", subjectId: "mern_dsa", topic: "MERN Machine Coding: Nested Comment/Review Tree with Recursive Components & Upvoting" },
-
-  // 17-Nov-26 Tue
-  { date: "2026-11-17", subjectId: "polity", topic: "Salient Features of the Constitution" },
-  { date: "2026-11-17", subjectId: "english", topic: "conjunction part -2" },
-  { date: "2026-11-17", subjectId: "economy", topic: "National Income" },
-  { date: "2026-11-17", subjectId: "arithmetic_maths", topic: "Average 3" },
-  { date: "2026-11-17", subjectId: "general_science", topic: "Chemistry: Acid, base and salt-1" },
-  { date: "2026-11-17", subjectId: "geography", topic: "Mountains In India - 1" },
-  { date: "2026-11-17", subjectId: "reasoning", topic: "Figure Series" },
-  { date: "2026-11-17", subjectId: "mern_dsa", topic: "MERN Production: Centralized Error Handling Middleware & Custom API Error Classes" },
-
-  // 18-Nov-26 Wed
-  { date: "2026-11-18", subjectId: "polity", topic: "Union & its Territory" },
-  { date: "2026-11-18", subjectId: "english", topic: "pronoun part -1" },
-  { date: "2026-11-18", subjectId: "economy", topic: "Inflation" },
-  { date: "2026-11-18", subjectId: "history", topic: "Bhakti-Sufi Movement + Regional Kingdoms (Marathas, Vijayanagara)" },
-  { date: "2026-11-18", subjectId: "arithmetic_maths", topic: "Average 4" },
-  { date: "2026-11-18", subjectId: "general_science", topic: "Chemistry: Acid, base and salt-2" },
-  { date: "2026-11-18", subjectId: "geography", topic: "Mountains In India - 2" },
-  { date: "2026-11-18", subjectId: "reasoning", topic: "Logical Reasoning" },
-  { date: "2026-11-18", subjectId: "mern_dsa", topic: "MERN Backend: Scalable File Uploads with Multer, AWS S3 Pre-signed URLs & CDN" },
-
-  // 19-Nov-26 Thu
-  { date: "2026-11-19", subjectId: "polity", topic: "Citizenship" },
-  { date: "2026-11-19", subjectId: "english", topic: "pronoun part -2" },
-  { date: "2026-11-19", subjectId: "economy", topic: "Reserve Bank of India" },
-  { date: "2026-11-19", subjectId: "arithmetic_maths", topic: "Practice Class 1" },
-  { date: "2026-11-19", subjectId: "general_science", topic: "Chemistry: Organic chemistry-1" },
-  { date: "2026-11-19", subjectId: "geography", topic: "Plateaus & Plains In India" },
-  { date: "2026-11-19", subjectId: "advanced_maths", topic: "Number System - 1" },
-  { date: "2026-11-19", subjectId: "reasoning", topic: "Logical Reasoning" },
-  { date: "2026-11-19", subjectId: "mern_dsa", topic: "MERN Machine Coding: Custom Hooks Suite (useDebounce, useThrottle, useFetchWithCache)" },
-
-  // 20-Nov-26 Fri
-  { date: "2026-11-20", subjectId: "polity", topic: "Fundamental Rights -1" },
-  { date: "2026-11-20", subjectId: "english", topic: "antonyms" },
-  { date: "2026-11-20", subjectId: "economy", topic: "Monetray Policy" },
-  { date: "2026-11-20", subjectId: "history", topic: "Advent of Europeans + Battle of Plassey & Buxar" },
-  { date: "2026-11-20", subjectId: "arithmetic_maths", topic: "Practice Class 2" },
-  { date: "2026-11-20", subjectId: "general_science", topic: "Chemistry: Organic chemistry-2" },
-  { date: "2026-11-20", subjectId: "geography", topic: "Coasts & Islands In India" },
-  { date: "2026-11-20", subjectId: "advanced_maths", topic: "Number System - 2" },
-  { date: "2026-11-20", subjectId: "reasoning", topic: "Logical Reasoning" },
-  { date: "2026-11-20", subjectId: "mern_dsa", topic: "MERN React 19: Fiber Tree, Reconciliation, Compiler & State Batching" },
-
-  // 23-Nov-26 Mon
-  { date: "2026-11-23", subjectId: "polity", topic: "Fundamental Rights -2" },
-  { date: "2026-11-23", subjectId: "english", topic: "adjectives" },
-  { date: "2026-11-23", subjectId: "economy", topic: "Banking System in India" },
-  { date: "2026-11-23", subjectId: "history", topic: "British Expansion — Anglo-Mysore, Anglo-Maratha, Anglo-Sikh Wars" },
-  { date: "2026-11-23", subjectId: "arithmetic_maths", topic: "Practice Class 3" },
-  { date: "2026-11-23", subjectId: "general_science", topic: "Chemistry: Chemistry in everyday life-1" },
-  { date: "2026-11-23", subjectId: "geography", topic: "River System of India" },
-  { date: "2026-11-23", subjectId: "advanced_maths", topic: "Number System - 3" },
-  { date: "2026-11-23", subjectId: "reasoning", topic: "Decision Making" },
-  { date: "2026-11-23", subjectId: "mern_dsa", topic: "MERN Full-Stack: Redux Toolkit & RTK Query Global Cache Invalidation" },
-
-  // 24-Nov-26 Tue
-  { date: "2026-11-24", subjectId: "polity", topic: "Directive Principles of State Policy" },
-  { date: "2026-11-24", subjectId: "english", topic: "adjectives" },
-  { date: "2026-11-24", subjectId: "economy", topic: "Financial Market" },
-  { date: "2026-11-24", subjectId: "arithmetic_maths", topic: "Ratio & Proportion 1" },
-  { date: "2026-11-24", subjectId: "general_science", topic: "Chemistry: Chemistry in everyday life-2" },
-  { date: "2026-11-24", subjectId: "geography", topic: "Himalayan River System - 1" },
-  { date: "2026-11-24", subjectId: "advanced_maths", topic: "Number System - 4" },
-  { date: "2026-11-24", subjectId: "reasoning", topic: "Data Sufficiency" },
-  { date: "2026-11-24", subjectId: "mern_dsa", topic: "MERN Optimization: MongoDB Compound Indexes, ESR Rule & Explain Plan Optimization" },
-
-  // 25-Nov-26 Wed
-  { date: "2026-11-25", subjectId: "polity", topic: "Fundamental Duties" },
-  { date: "2026-11-25", subjectId: "english", topic: "adverbs" },
-  { date: "2026-11-25", subjectId: "economy", topic: "Poverty" },
-  { date: "2026-11-25", subjectId: "history", topic: "British Policies — Subsidiary Alliance, Doctrine of Lapse" },
-  { date: "2026-11-25", subjectId: "arithmetic_maths", topic: "Ratio & Proportion 2" },
-  { date: "2026-11-25", subjectId: "general_science", topic: "Chemistry: Polymer" },
-  { date: "2026-11-25", subjectId: "geography", topic: "Himalayan River System - 2" },
-  { date: "2026-11-25", subjectId: "advanced_maths", topic: "Number System - 5" },
-  { date: "2026-11-25", subjectId: "mern_dsa", topic: "MERN Security: JWT Refresh Token Rotation, CSRF Protection & Helmet Middleware" },
-
-  // 26-Nov-26 Thu
-  { date: "2026-11-26", subjectId: "polity", topic: "Amendment of the Constitution" },
-  { date: "2026-11-26", subjectId: "english", topic: "adverbs" },
-  { date: "2026-11-26", subjectId: "economy", topic: "Unemployment" },
-  { date: "2026-11-26", subjectId: "arithmetic_maths", topic: "Ratio & Proportion 3" },
-  { date: "2026-11-26", subjectId: "general_science", topic: "Chemistry: Chemical Reaction" },
-  { date: "2026-11-26", subjectId: "geography", topic: "Himalayan River System - 3" },
-  { date: "2026-11-26", subjectId: "advanced_maths", topic: "Number System - 6" },
-  { date: "2026-11-26", subjectId: "mern_dsa", topic: "MERN Testing: Jest & Supertest Integration Tests for REST APIs" },
-
-  // 27-Nov-26 Fri
-  { date: "2026-11-27", subjectId: "polity", topic: "Parts of Constitution" },
-  { date: "2026-11-27", subjectId: "english", topic: "vocabulary" },
-  { date: "2026-11-27", subjectId: "economy", topic: "Planning in India - 1" },
-  { date: "2026-11-27", subjectId: "history", topic: "Revolt of 1857" },
-  { date: "2026-11-27", subjectId: "arithmetic_maths", topic: "Ratio & Proportion 4" },
-  { date: "2026-11-27", subjectId: "general_science", topic: "Biology: Cell - 1" },
-  { date: "2026-11-27", subjectId: "geography", topic: "Peninsular River System - 1" },
-  { date: "2026-11-27", subjectId: "advanced_maths", topic: "Number System - 7" },
-  { date: "2026-11-27", subjectId: "mern_dsa", topic: "MERN System Design: Microservices vs Monolith, Message Queues (BullMQ/RabbitMQ)" },
-
-  // 30-Nov-26 Mon
-  { date: "2026-11-30", subjectId: "polity", topic: "Articles -1" },
-  { date: "2026-11-30", subjectId: "english", topic: "articles" },
-  { date: "2026-11-30", subjectId: "economy", topic: "Planning in India - 2" },
-  { date: "2026-11-30", subjectId: "history", topic: "Socio-Religious Reform Movements" },
-  { date: "2026-11-30", subjectId: "arithmetic_maths", topic: "Ratio & Proportion 5" },
-  { date: "2026-11-30", subjectId: "general_science", topic: "Biology: Cell - 2" },
-  { date: "2026-11-30", subjectId: "geography", topic: "Peninsular River System - 2" },
-  { date: "2026-11-30", subjectId: "advanced_maths", topic: "LCM & HCF - 1" },
-  { date: "2026-11-30", subjectId: "reasoning", topic: "Alphabetical Series" },
-  { date: "2026-11-30", subjectId: "mern_dsa", topic: "MERN Production: Dockerizing MERN Applications & Multi-Stage Builds" },
-
-  // 01-Dec-26 Tue
-  { date: "2026-12-01", subjectId: "polity", topic: "Articles -2" },
-  { date: "2026-12-01", subjectId: "english", topic: "determiners" },
-  { date: "2026-12-01", subjectId: "economy", topic: "Fiscal Policy & Budget - 1" },
-  { date: "2026-12-01", subjectId: "arithmetic_maths", topic: "Ratio & Proportion 6" },
-  { date: "2026-12-01", subjectId: "general_science", topic: "Biology: Tissue - 1" },
-  { date: "2026-12-01", subjectId: "geography", topic: "Monsoon In India" },
-  { date: "2026-12-01", subjectId: "advanced_maths", topic: "LCM & HCF - 2" },
-  { date: "2026-12-01", subjectId: "reasoning", topic: "Alphabetical Series" },
-  { date: "2026-12-01", subjectId: "mern_dsa", topic: "MERN Performance: Web Vitals Optimization, Code Splitting & Dynamic Imports" },
-
-  // 02-Dec-26 Wed
-  { date: "2026-12-02", subjectId: "polity", topic: "Schedules" },
-  { date: "2026-12-02", subjectId: "english", topic: "collocations" },
-  { date: "2026-12-02", subjectId: "economy", topic: "Fiscal Policy & Budget - 2" },
-  { date: "2026-12-02", subjectId: "history", topic: "INC Formation + Moderate Phase + Partition of Bengal" },
-  { date: "2026-12-02", subjectId: "arithmetic_maths", topic: "Ratio & Proportion 7" },
-  { date: "2026-12-02", subjectId: "general_science", topic: "Biology: Tissue - 2" },
-  { date: "2026-12-02", subjectId: "geography", topic: "Forest & Vegetation In India" },
-  { date: "2026-12-02", subjectId: "advanced_maths", topic: "LCM & HCF - 3" },
-  { date: "2026-12-02", subjectId: "reasoning", topic: "Alphabetical Series" },
-  { date: "2026-12-02", subjectId: "mern_dsa", topic: "MERN Project 5: Multi-Tenant SaaS Workspace & Team Invite System" },
-
-  // 03-Dec-26 Thu
-  { date: "2026-12-03", subjectId: "polity", topic: "President" },
-  { date: "2026-12-03", subjectId: "english", topic: "cloze test" },
-  { date: "2026-12-03", subjectId: "economy", topic: "Miscellenous - 1" },
-  { date: "2026-12-03", subjectId: "arithmetic_maths", topic: "Ratio & Proportion 8" },
-  { date: "2026-12-03", subjectId: "general_science", topic: "Biology: Nutrient-1" },
-  { date: "2026-12-03", subjectId: "geography", topic: "Soil In India" },
-  { date: "2026-12-03", subjectId: "advanced_maths", topic: "Algebra - 1" },
-  { date: "2026-12-03", subjectId: "reasoning", topic: "Coding Decoding" },
-  { date: "2026-12-03", subjectId: "mern_dsa", topic: "MERN Backend: GraphQL vs REST APIs — Building Apollo Server with Express" },
-
-  // 04-Dec-26 Fri
-  { date: "2026-12-04", subjectId: "polity", topic: "Parliament- Lok Sabha" },
-  { date: "2026-12-04", subjectId: "english", topic: "cloze test" },
-  { date: "2026-12-04", subjectId: "economy", topic: "Miscellenous - 2" },
-  { date: "2026-12-04", subjectId: "history", topic: "Extremist Phase + Home Rule Movement" },
-  { date: "2026-12-04", subjectId: "arithmetic_maths", topic: "Partnership 1" },
-  { date: "2026-12-04", subjectId: "general_science", topic: "Biology: Nutrient-2" },
-  { date: "2026-12-04", subjectId: "geography", topic: "Farming In India" },
-  { date: "2026-12-04", subjectId: "advanced_maths", topic: "Algebra - 2" },
-  { date: "2026-12-04", subjectId: "reasoning", topic: "Coding Decoding" },
-  { date: "2026-12-04", subjectId: "mern_dsa", topic: "MERN Full-Stack: TypeScript Migration for React Components & Express Routes" },
-
-  // 07-Dec-26 Mon
-  { date: "2026-12-07", subjectId: "polity", topic: "Parliament- Rajya Sabha" },
-  { date: "2026-12-07", subjectId: "english", topic: "reading comprehension" },
-  { date: "2026-12-07", subjectId: "economy", topic: "Miscellenous - 3" },
-  { date: "2026-12-07", subjectId: "history", topic: "Gandhi's Entry + Non-Cooperation + Khilafat" },
-  { date: "2026-12-07", subjectId: "arithmetic_maths", topic: "Partnership 2" },
-  { date: "2026-12-07", subjectId: "general_science", topic: "Biology: Digestive system-1" },
-  { date: "2026-12-07", subjectId: "geography", topic: "Minerals In India" },
-  { date: "2026-12-07", subjectId: "advanced_maths", topic: "Algebra - 3" },
-  { date: "2026-12-07", subjectId: "reasoning", topic: "Coding Decoding" },
-  { date: "2026-12-07", subjectId: "mern_dsa", topic: "MERN Database: Database Migrations, Seeding & Prisma ORM Comparison" },
-
-  // 08-Dec-26 Tue
-  { date: "2026-12-08", subjectId: "polity", topic: "Supreme Court" },
-  { date: "2026-12-08", subjectId: "english", topic: "reading comprehension" },
-  { date: "2026-12-08", subjectId: "economy", topic: "Miscellenous - 4" },
-  { date: "2026-12-08", subjectId: "arithmetic_maths", topic: "Partnership 3" },
-  { date: "2026-12-08", subjectId: "general_science", topic: "Biology: Digestive system-2" },
-  { date: "2026-12-08", subjectId: "geography", topic: "Transportation System of India -1" },
-  { date: "2026-12-08", subjectId: "advanced_maths", topic: "Algebra - 4" },
-  { date: "2026-12-08", subjectId: "reasoning", topic: "Coding Decoding" },
-  { date: "2026-12-08", subjectId: "mern_dsa", topic: "MERN Machine Coding: Star Rating, Form Builder & Complex Validation System" },
-
-  // 09-Dec-26 Wed
-  { date: "2026-12-09", subjectId: "polity", topic: "High Court" },
-  { date: "2026-12-09", subjectId: "english", topic: "parajumbles" },
-  { date: "2026-12-09", subjectId: "economy", topic: "Fiscal Policy & Budget - 2" },
-  { date: "2026-12-09", subjectId: "history", topic: "Simon Commission + Civil Disobedience + Round Table Conferences" },
-  { date: "2026-12-09", subjectId: "arithmetic_maths", topic: "Partnership 4" },
-  { date: "2026-12-09", subjectId: "general_science", topic: "Biology: Circulatory system-1" },
-  { date: "2026-12-09", subjectId: "geography", topic: "Transportation System of India - 2" },
-  { date: "2026-12-09", subjectId: "advanced_maths", topic: "Algebra - 5" },
-  { date: "2026-12-09", subjectId: "reasoning", topic: "Analogy" },
-  { date: "2026-12-09", subjectId: "mern_dsa", topic: "MERN Cloud Architecture: AWS EC2, S3, CloudFront CDN & CI/CD GitHub Actions" },
-
-  // 10-Dec-26 Thu
-  { date: "2026-12-10", subjectId: "polity", topic: "Municipalities Class 1" },
-  { date: "2026-12-10", subjectId: "english", topic: "fillers" },
-  { date: "2026-12-10", subjectId: "economy", topic: "Miscellenous - 1" },
-  { date: "2026-12-10", subjectId: "arithmetic_maths", topic: "Problem on Ages 1" },
-  { date: "2026-12-10", subjectId: "general_science", topic: "Biology: Circulatory system-2" },
-  { date: "2026-12-10", subjectId: "advanced_maths", topic: "Trigonometry - 1" },
-  { date: "2026-12-10", subjectId: "reasoning", topic: "Analogy" },
-  { date: "2026-12-10", subjectId: "mern_dsa", topic: "MERN System Design: High-Throughput URL Shortener with Analytics & Redis Caching" },
-
-  // 11-Dec-26 Fri
-  { date: "2026-12-11", subjectId: "polity", topic: "Union Public Service Commission, Election Commision" },
-  { date: "2026-12-11", subjectId: "english", topic: "sentence improvement" },
-  { date: "2026-12-11", subjectId: "economy", topic: "Miscellenous - 2" },
-  { date: "2026-12-11", subjectId: "history", topic: "Quit India + INA" },
-  { date: "2026-12-11", subjectId: "arithmetic_maths", topic: "Problem on Ages 2" },
-  { date: "2026-12-11", subjectId: "general_science", topic: "Biology: Respiratory system" },
-  { date: "2026-12-11", subjectId: "advanced_maths", topic: "Trigonometry - 2" },
-  { date: "2026-12-11", subjectId: "reasoning", topic: "Analogy" },
-  { date: "2026-12-11", subjectId: "mern_dsa", topic: "MERN Portfolio Sprint: Live Demo Link Verification & Video Walkthrough Recordings" },
-
-  // 14-Dec-26 Mon
-  { date: "2026-12-14", subjectId: "polity", topic: "Advocate General, Finance Commision, CAG" },
-  { date: "2026-12-14", subjectId: "economy", topic: "Miscellenous - 3" },
-  { date: "2026-12-14", subjectId: "history", topic: "Revolutionary Movements" },
-  { date: "2026-12-14", subjectId: "arithmetic_maths", topic: "Problem on Ages 3" },
-  { date: "2026-12-14", subjectId: "general_science", topic: "Biology: Excretory system" },
-  { date: "2026-12-14", subjectId: "advanced_maths", topic: "Trigonometry - 3" },
-  { date: "2026-12-14", subjectId: "reasoning", topic: "Odd One Out" },
-  { date: "2026-12-14", subjectId: "mern_dsa", topic: "MERN Interview Readiness: 50 Core JavaScript & React Technical Interview Questions" },
-
-  // 15-Dec-26 Tue
-  { date: "2026-12-15", subjectId: "polity", topic: "NITI Aayog, NDC" },
-  { date: "2026-12-15", subjectId: "economy", topic: "Miscellenous - 4" },
-  { date: "2026-12-15", subjectId: "arithmetic_maths", topic: "Problem on Ages 4" },
-  { date: "2026-12-15", subjectId: "general_science", topic: "Biology: Reproductive system - 1" },
-  { date: "2026-12-15", subjectId: "geography", topic: "Universe" },
-  { date: "2026-12-15", subjectId: "advanced_maths", topic: "Trigonometry - 4" },
-  { date: "2026-12-15", subjectId: "reasoning", topic: "Odd One Out" },
-  { date: "2026-12-15", subjectId: "mern_dsa", topic: "MERN Interview Readiness: 50 Core Node.js, Express & MongoDB Technical Questions" },
-
-  // 16-Dec-26 Wed
-  { date: "2026-12-16", subjectId: "polity", topic: "Planning Commission, NCW" },
-  { date: "2026-12-16", subjectId: "arithmetic_maths", topic: "Problem on Ages 5" },
-  { date: "2026-12-16", subjectId: "general_science", topic: "Biology: Reproductive system -2" },
-  { date: "2026-12-16", subjectId: "geography", topic: "Universe" },
-  { date: "2026-12-16", subjectId: "advanced_maths", topic: "Trigonometry - 5" },
-  { date: "2026-12-16", subjectId: "reasoning", topic: "Odd One Out" },
-  { date: "2026-12-16", subjectId: "mern_dsa", topic: "MERN Machine Coding: Live 60-Minute Mock Machine Coding Round Practice" },
-
-  // 17-Dec-26 Thu
-  { date: "2026-12-17", subjectId: "polity", topic: "Emergency, Official Language" },
-  { date: "2026-12-17", subjectId: "arithmetic_maths", topic: "Practice Class 1" },
-  { date: "2026-12-17", subjectId: "general_science", topic: "Biology: Diseases-1" },
-  { date: "2026-12-17", subjectId: "geography", topic: "Solar System" },
-  { date: "2026-12-17", subjectId: "advanced_maths", topic: "Trigonometry - 6" },
-  { date: "2026-12-17", subjectId: "reasoning", topic: "Series" },
-  { date: "2026-12-17", subjectId: "mern_dsa", topic: "MERN System Design: Designing a Scalable E-Commerce Platform for 100K Users" },
-
-  // 18-Dec-26 Fri
-  { date: "2026-12-18", subjectId: "arithmetic_maths", topic: "Practice Class 2" },
-  { date: "2026-12-18", subjectId: "general_science", topic: "Biology: Diseases-2" },
-  { date: "2026-12-18", subjectId: "geography", topic: "Structure of Earth" },
-  { date: "2026-12-18", subjectId: "advanced_maths", topic: "Height & Distance - 1" },
-  { date: "2026-12-18", subjectId: "reasoning", topic: "Series" },
-  { date: "2026-12-18", subjectId: "mern_dsa", topic: "MERN Recruiter Conversion: Custom InMail Outreaches to 20 Tech Leads on LinkedIn" },
-
-
-  // 21-Dec-26 Mon
-  { date: "2026-12-21", subjectId: "arithmetic_maths", topic: "Practice Class 3" },
-  { date: "2026-12-21", subjectId: "general_science", topic: "Biology: Nervous System" },
-  { date: "2026-12-21", subjectId: "advanced_maths", topic: "Height & Distance - 2" },
-  { date: "2026-12-21", subjectId: "reasoning", topic: "Missing Number" },
-  { date: "2026-12-21", subjectId: "mern_dsa", topic: "MERN Stack Backend: Node.js Architecture, Libuv & Streams" },
-
-  // 22-Dec-26 Tue
-  { date: "2026-12-22", subjectId: "arithmetic_maths", topic: "Percentage 1" },
-  { date: "2026-12-22", subjectId: "general_science", topic: "Biology: Bones Joints and Muscle" },
-  { date: "2026-12-22", subjectId: "advanced_maths", topic: "Permutation & Combination - 1" },
-  { date: "2026-12-22", subjectId: "reasoning", topic: "Dictionary Words" },
-  { date: "2026-12-22", subjectId: "mern_dsa", topic: "MERN Stack Backend: Express Middleware Chain & Central Error Handler" },
-
-  // 23-Dec-26 Wed
-  { date: "2026-12-23", subjectId: "arithmetic_maths", topic: "Percentage 2" },
-  { date: "2026-12-23", subjectId: "geography", topic: "Volcanoes & Earthquake" },
-  { date: "2026-12-23", subjectId: "advanced_maths", topic: "Permutation & Combination - 2" },
-  { date: "2026-12-23", subjectId: "reasoning", topic: "Logical order" },
-  { date: "2026-12-23", subjectId: "mern_dsa", topic: "MERN Stack Database: MongoDB Aggregation Pipeline ($lookup, $group)" },
-
-  // 24-Dec-26 Thu
-  { date: "2026-12-24", subjectId: "arithmetic_maths", topic: "Percentage 3" },
-  { date: "2026-12-24", subjectId: "geography", topic: "Latitudes & Longitudes" },
-  { date: "2026-12-24", subjectId: "advanced_maths", topic: "Permutation & Combination - 3" },
-  { date: "2026-12-24", subjectId: "reasoning", topic: "Blood Relation" },
-  { date: "2026-12-24", subjectId: "mern_dsa", topic: "MERN Security: JWT Refresh Token Rotation & HttpOnly Cookies" },
-
-  // 25-Dec-26 Fri
-  { date: "2026-12-25", subjectId: "english", topic: "Gerund" },
-  { date: "2026-12-25", subjectId: "arithmetic_maths", topic: "Percentage 4" },
-  { date: "2026-12-25", subjectId: "geography", topic: "Atmosphere" },
-  { date: "2026-12-25", subjectId: "advanced_maths", topic: "Probability - 1" },
-  { date: "2026-12-25", subjectId: "reasoning", topic: "Blood Relation" },
-  { date: "2026-12-25", subjectId: "mern_dsa", topic: "MERN Frontend: React 19 Custom Hooks & Performance Optimization" },
-
-  // 26-Dec-26 Sat
-  { date: "2026-12-26", subjectId: "english", topic: "Infinitives" },
-  { date: "2026-12-26", subjectId: "geography", topic: "Wind & Air Pressure Belts" },
-
-  // 27-Dec-26 Sun
-  { date: "2026-12-27", subjectId: "english", topic: "Participles" },
-
-  // 28-Dec-26 Mon
-  { date: "2026-12-28", subjectId: "english", topic: "Reading comprehension" },
-  { date: "2026-12-28", subjectId: "arithmetic_maths", topic: "Percentage 5" },
-  { date: "2026-12-28", subjectId: "general_science", topic: "Physics: General Physics - 1" },
-  { date: "2026-12-28", subjectId: "advanced_maths", topic: "Probability - 2" },
-  { date: "2026-12-28", subjectId: "reasoning", topic: "Blood Relation" },
-  { date: "2026-12-28", subjectId: "mern_dsa", topic: "MERN Real-Time: WebSockets (Socket.io) vs SSE Implementation" },
-
-  // 29-Dec-26 Tue
-  { date: "2026-12-29", subjectId: "english", topic: "Reading comprehension practise" },
-  { date: "2026-12-29", subjectId: "arithmetic_maths", topic: "Percentage 6" },
-  { date: "2026-12-29", subjectId: "general_science", topic: "Physics: General Physics - 2" },
-  { date: "2026-12-29", subjectId: "geography", topic: "Cyclones & Local Winds" },
-  { date: "2026-12-29", subjectId: "advanced_maths", topic: "Probability - 3" },
-  { date: "2026-12-29", subjectId: "reasoning", topic: "Ranking & Comparison" },
-  { date: "2026-12-29", subjectId: "mern_dsa", topic: "MERN System Design: Redis Caching Layer & Invalidation Strategies" },
-
-  // 30-Dec-26 Wed
-  { date: "2026-12-30", subjectId: "arithmetic_maths", topic: "Percentage 7" },
-  { date: "2026-12-30", subjectId: "geography", topic: "Hydrosphere" },
-  { date: "2026-12-30", subjectId: "reasoning", topic: "Order & Ranking" },
-  { date: "2026-12-30", subjectId: "mern_dsa", topic: "MERN Machine Coding: Virtualized Infinite Scroll Component" },
-
-  // 31-Dec-26 Thu
-  { date: "2026-12-31", subjectId: "geography", topic: "Bay, Gulf & Straits of World" },
-  { date: "2026-12-31", subjectId: "reasoning", topic: "Order & Ranking" },
-  { date: "2026-12-31", subjectId: "mern_dsa", topic: "Year-End Showcase: Full-Stack Live Projects Portfolio & Naukri Pro Campaign Review" },
-
-  // 01-Jan-27 Fri
-  { date: "2027-01-01", subjectId: "english", topic: "Cloze test-1" },
-  { date: "2027-01-01", subjectId: "general_science", topic: "Physics: General Physics - 3" },
-  { date: "2027-01-01", subjectId: "geography", topic: "Continents - 1" },
-  { date: "2027-01-01", subjectId: "reasoning", topic: "Dice" },
-
-  // 02-Jan-27 Sat
-  { date: "2027-01-02", subjectId: "english", topic: "Cloze test-2" },
-  { date: "2027-01-02", subjectId: "general_science", topic: "Physics: General Physics - 4" },
-  { date: "2027-01-02", subjectId: "geography", topic: "Continents - 2" },
-
-  // 03-Jan-27 Sun
-  { date: "2027-01-03", subjectId: "english", topic: "Parajumbles" },
-  { date: "2027-01-03", subjectId: "general_science", topic: "Physics: General Physics - 5" },
-
-  // 04-Jan-27 Mon
-  { date: "2027-01-04", subjectId: "english", topic: "Sentence improvement" },
-  { date: "2027-01-04", subjectId: "arithmetic_maths", topic: "Percentage 8" },
-  { date: "2027-01-04", subjectId: "general_science", topic: "Physics: General Physics - 6" },
-  { date: "2027-01-04", subjectId: "advanced_maths", topic: "Quadratic Equation - 1" },
-
-  // 05-Jan-27 Tue
-  { date: "2027-01-05", subjectId: "english", topic: "Fill in the blanks" },
-  { date: "2027-01-05", subjectId: "arithmetic_maths", topic: "Percentage 9" },
-  { date: "2027-01-05", subjectId: "general_science", topic: "Physics: General Physics - 7" },
-  { date: "2027-01-05", subjectId: "geography", topic: "Continents - 3" },
-  { date: "2027-01-05", subjectId: "advanced_maths", topic: "Quadratic Equation - 2" },
-  { date: "2027-01-05", subjectId: "reasoning", topic: "Cube" },
-
-  // 06-Jan-27 Wed
-  { date: "2027-01-06", subjectId: "arithmetic_maths", topic: "Percentage 10" },
-  { date: "2027-01-06", subjectId: "advanced_maths", topic: "Sequence & Series - 1" },
-  { date: "2027-01-06", subjectId: "reasoning", topic: "Direction" },
-
-  // 07-Jan-27 Thu
-  { date: "2027-01-07", subjectId: "arithmetic_maths", topic: "Simple Interest 1" },
-  { date: "2027-01-07", subjectId: "advanced_maths", topic: "Sequence & Series - 2" },
-  { date: "2027-01-07", subjectId: "reasoning", topic: "Direction" },
-
-  // 08-Jan-27 Fri
-  { date: "2027-01-08", subjectId: "english", topic: "one word substitution" },
-  { date: "2027-01-08", subjectId: "arithmetic_maths", topic: "Simple Interest 2" },
-  { date: "2027-01-08", subjectId: "advanced_maths", topic: "Sequence & Series - 3" },
-  { date: "2027-01-08", subjectId: "reasoning", topic: "Direction" },
-
-  // 09-Jan-27 Sat
-  { date: "2027-01-09", subjectId: "english", topic: "noun types" },
-  { date: "2027-01-09", subjectId: "general_science", topic: "Physics: General Physics - 8" },
-
-  // 10-Jan-27 Sun
-  { date: "2027-01-10", subjectId: "english", topic: "singular plural" },
-  { date: "2027-01-10", subjectId: "general_science", topic: "Physics: General Physics - 9" },
-
-  // 11-Jan-27 Mon
-  { date: "2027-01-11", subjectId: "english", topic: "gender" },
-  { date: "2027-01-11", subjectId: "arithmetic_maths", topic: "Simple Interest 3" },
-  { date: "2027-01-11", subjectId: "general_science", topic: "Physics: General Physics - 10" },
-  { date: "2027-01-11", subjectId: "advanced_maths", topic: "Co-ordinate Geometry - 1" },
-  { date: "2027-01-11", subjectId: "reasoning", topic: "Seating Arrangement" },
-
-  // 12-Jan-27 Tue
-  { date: "2027-01-12", subjectId: "english", topic: "noun final" },
-  { date: "2027-01-12", subjectId: "arithmetic_maths", topic: "Simple Interest 4" },
-  { date: "2027-01-12", subjectId: "general_science", topic: "Physics: General Physics - 11" },
-  { date: "2027-01-12", subjectId: "advanced_maths", topic: "Co-ordinate Geometry - 2" },
-  { date: "2027-01-12", subjectId: "reasoning", topic: "Seating Arrangement" },
-
-  // 13-Jan-27 Wed
-  { date: "2027-01-13", subjectId: "english", topic: "case final" },
-  { date: "2027-01-13", subjectId: "arithmetic_maths", topic: "Simple Interest 5" },
-  { date: "2027-01-13", subjectId: "advanced_maths", topic: "Co-ordinate Geometry - 3" },
-  { date: "2027-01-13", subjectId: "reasoning", topic: "Seating Arrangement" },
-
-  // 14-Jan-27 Thu
-  { date: "2027-01-14", subjectId: "arithmetic_maths", topic: "Compound Interest 1" },
-  { date: "2027-01-14", subjectId: "advanced_maths", topic: "Geometry - 1" },
-  { date: "2027-01-14", subjectId: "reasoning", topic: "Puzzle" },
-
-  // 15-Jan-27 Fri
-  { date: "2027-01-15", subjectId: "english", topic: "noun final" },
-  { date: "2027-01-15", subjectId: "arithmetic_maths", topic: "Compound Interest 2" },
-  { date: "2027-01-15", subjectId: "general_science", topic: "Physics: General Physics - 12" },
-  { date: "2027-01-15", subjectId: "advanced_maths", topic: "Geometry - 2" },
-  { date: "2027-01-15", subjectId: "reasoning", topic: "Puzzle" },
-
-  // 16-Jan-27 Sat
-  { date: "2027-01-16", subjectId: "english", topic: "forms of verb" },
-  { date: "2027-01-16", subjectId: "general_science", topic: "Physics: General Physics - 13" },
-
-  // 17-Jan-27 Sun
-  { date: "2027-01-17", subjectId: "english", topic: "modals" },
-
-  // 18-Jan-27 Mon
-  { date: "2027-01-18", subjectId: "english", topic: "verb final" },
-  { date: "2027-01-18", subjectId: "arithmetic_maths", topic: "Compound Interest 3" },
-  { date: "2027-01-18", subjectId: "advanced_maths", topic: "Geometry - 3" },
-  { date: "2027-01-18", subjectId: "reasoning", topic: "Puzzle" },
-
-  // 19-Jan-27 Tue
-  { date: "2027-01-19", subjectId: "english", topic: "advance verb" },
-  { date: "2027-01-19", subjectId: "arithmetic_maths", topic: "Compound Interest 4" },
-  { date: "2027-01-19", subjectId: "advanced_maths", topic: "Geometry - 4" },
-  { date: "2027-01-19", subjectId: "reasoning", topic: "Inequality" },
-
-  // 20-Jan-27 Wed
-  { date: "2027-01-20", subjectId: "arithmetic_maths", topic: "Compound Interest 5" },
-  { date: "2027-01-20", subjectId: "advanced_maths", topic: "Geometry - 5" },
-  { date: "2027-01-20", subjectId: "reasoning", topic: "Inequality" },
-
-  // 21-Jan-27 Thu
-  { date: "2027-01-21", subjectId: "arithmetic_maths", topic: "Practice Class 1" },
-  { date: "2027-01-21", subjectId: "advanced_maths", topic: "Geometry - 6" },
-  { date: "2027-01-21", subjectId: "reasoning", topic: "Venn Diagram" },
-
-  // 22-Jan-27 Fri
-  { date: "2027-01-22", subjectId: "english", topic: "present tense" },
-  { date: "2027-01-22", subjectId: "arithmetic_maths", topic: "Practice Class 2" },
-  { date: "2027-01-22", subjectId: "advanced_maths", topic: "Geometry - 7" },
-  { date: "2027-01-22", subjectId: "reasoning", topic: "Venn Diagram" },
-
-  // 23-Jan-27 Sat
-  { date: "2027-01-23", subjectId: "english", topic: "past tense" },
-
-  // 24-Jan-27 Sun
-  { date: "2027-01-24", subjectId: "english", topic: "future tense" },
-
-  // 25-Jan-27 Mon
-  { date: "2027-01-25", subjectId: "english", topic: "conditional sentence" },
-  { date: "2027-01-25", subjectId: "arithmetic_maths", topic: "Practice Class 3" },
-  { date: "2027-01-25", subjectId: "advanced_maths", topic: "Geometry - 8" },
-  { date: "2027-01-25", subjectId: "reasoning", topic: "Syllogism" },
-
-  // 26-Jan-27 Tue
-  { date: "2027-01-26", subjectId: "english", topic: "idiom and phrases" },
-  { date: "2027-01-26", subjectId: "arithmetic_maths", topic: "Profit & Loss 1" },
-  { date: "2027-01-26", subjectId: "advanced_maths", topic: "Geometry - 9" },
-  { date: "2027-01-26", subjectId: "reasoning", topic: "Syllogism" },
-
-  // 27-Jan-27 Wed
-  { date: "2027-01-27", subjectId: "arithmetic_maths", topic: "Profit & Loss 2" },
-  { date: "2027-01-27", subjectId: "advanced_maths", topic: "Geometry - 10" },
-  { date: "2027-01-27", subjectId: "reasoning", topic: "Syllogism" },
-
-  // 28-Jan-27 Thu
-  { date: "2027-01-28", subjectId: "arithmetic_maths", topic: "Profit & Loss 3" },
-  { date: "2027-01-28", subjectId: "advanced_maths", topic: "Geometry - 11" },
-  { date: "2027-01-28", subjectId: "reasoning", topic: "Mathematical Operation" },
-
-  // 29-Jan-27 Fri
-  { date: "2027-01-29", subjectId: "english", topic: "subject-verb agreement" },
-  { date: "2027-01-29", subjectId: "arithmetic_maths", topic: "Profit & Loss 4" },
-  { date: "2027-01-29", subjectId: "advanced_maths", topic: "Geometry - 12" },
-  { date: "2027-01-29", subjectId: "reasoning", topic: "Arithmetical Reasoning" },
-
-  // 30-Jan-27 Sat
-  { date: "2027-01-30", subjectId: "english", topic: "subject-verb agreement" },
-
-  // 31-Jan-27 Sun
-  { date: "2027-01-31", subjectId: "english", topic: "synonyms" },
-
-  // 01-Feb-27 Mon
-  { date: "2027-02-01", subjectId: "arithmetic_maths", topic: "Profit & Loss 5" },
-  { date: "2027-02-01", subjectId: "advanced_maths", topic: "Geometry - 13" },
-
-  // 02-Feb-27 Tue
-  { date: "2027-02-02", subjectId: "arithmetic_maths", topic: "Profit & Loss 6" },
-  { date: "2027-02-02", subjectId: "advanced_maths", topic: "Geometry - 14" },
-
-  // 03-Feb-27 Wed
-  { date: "2027-02-03", subjectId: "arithmetic_maths", topic: "Profit & Loss 7" },
-  { date: "2027-02-03", subjectId: "advanced_maths", topic: "Geometry - 15" },
-
-  // 04-Feb-27 Thu
-  { date: "2027-02-04", subjectId: "arithmetic_maths", topic: "Discount 1" },
-  { date: "2027-02-04", subjectId: "advanced_maths", topic: "Geometry - 16" },
-
-  // 05-Feb-27 Fri
-  { date: "2027-02-05", subjectId: "arithmetic_maths", topic: "Discount 2" },
-  { date: "2027-02-05", subjectId: "advanced_maths", topic: "Mensuration - 1" },
-
-  // 08-Feb-27 Mon
-  { date: "2027-02-08", subjectId: "arithmetic_maths", topic: "Discount 3" },
-  { date: "2027-02-08", subjectId: "advanced_maths", topic: "Mensuration - 2" },
-
-  // 09-Feb-27 Tue
-  { date: "2027-02-09", subjectId: "arithmetic_maths", topic: "Discount 4" },
-  { date: "2027-02-09", subjectId: "advanced_maths", topic: "Mensuration - 3" },
-
-  // 10-Feb-27 Wed
-  { date: "2027-02-10", subjectId: "arithmetic_maths", topic: "Time & Work 1" },
-  { date: "2027-02-10", subjectId: "advanced_maths", topic: "Mensuration - 4" },
-
-  // 11-Feb-27 Thu
-  { date: "2027-02-11", subjectId: "arithmetic_maths", topic: "Time & Work 2" },
-  { date: "2027-02-11", subjectId: "advanced_maths", topic: "Mensuration - 5" },
-
-  // 12-Feb-27 Fri
-  { date: "2027-02-12", subjectId: "arithmetic_maths", topic: "Time & Work 3" },
-  { date: "2027-02-12", subjectId: "advanced_maths", topic: "Mensuration - 6" },
-
-  // 15-Feb-27 Mon
-  { date: "2027-02-15", subjectId: "arithmetic_maths", topic: "Time & Work 4" },
-  { date: "2027-02-15", subjectId: "advanced_maths", topic: "Mensuration - 7" },
-
-  // 16-Feb-27 Tue
-  { date: "2027-02-16", subjectId: "arithmetic_maths", topic: "Time & Work 5" },
-  { date: "2027-02-16", subjectId: "advanced_maths", topic: "Mensuration - 8" },
-
-  // 17-Feb-27 Wed
-  { date: "2027-02-17", subjectId: "arithmetic_maths", topic: "Pipe & Cistern 1" },
-  { date: "2027-02-17", subjectId: "advanced_maths", topic: "Mensuration - 9" },
-
-  // 18-Feb-27 Thu
-  { date: "2027-02-18", subjectId: "arithmetic_maths", topic: "Pipe & Cistern 2" },
-  { date: "2027-02-18", subjectId: "advanced_maths", topic: "Mensuration - 10" },
-
-  // 19-Feb-27 Fri
-  { date: "2027-02-19", subjectId: "arithmetic_maths", topic: "Pipe & Cistern 3" },
-
-  // 22-Feb-27 Mon
-  { date: "2027-02-22", subjectId: "arithmetic_maths", topic: "Practice Class 1" },
-
-  // 23-Feb-27 Tue
-  { date: "2027-02-23", subjectId: "arithmetic_maths", topic: "Practice Class 2" },
-
-  // 24-Feb-27 Wed
-  { date: "2027-02-24", subjectId: "arithmetic_maths", topic: "Practice Class 3" },
-
-  // 25-Feb-27 Thu
-  { date: "2027-02-25", subjectId: "arithmetic_maths", topic: "Time, Speed & Distance 1" },
-
-  // 26-Feb-27 Fri
-  { date: "2027-02-26", subjectId: "arithmetic_maths", topic: "Time, Speed & Distance 2" },
-
-  // 01-Mar-27 Mon
-  { date: "2027-03-01", subjectId: "arithmetic_maths", topic: "Time, Speed & Distance 3" },
-
-  // 02-Mar-27 Tue
-  { date: "2027-03-02", subjectId: "arithmetic_maths", topic: "Time, Speed & Distance 4" },
-
-  // 03-Mar-27 Wed
-  { date: "2027-03-03", subjectId: "arithmetic_maths", topic: "Time, Speed & Distance 5" },
-
-  // 04-Mar-27 Thu
-  { date: "2027-03-04", subjectId: "arithmetic_maths", topic: "Time, Speed & Distance 6" },
-
-  // 05-Mar-27 Fri
-  { date: "2027-03-05", subjectId: "arithmetic_maths", topic: "Boat & Stream 1" },
-
-  // 08-Mar-27 Mon
-  { date: "2027-03-08", subjectId: "arithmetic_maths", topic: "Boat & Stream 2" },
-
-  // 09-Mar-27 Tue
-  { date: "2027-03-09", subjectId: "arithmetic_maths", topic: "Boat & Stream 3" },
-
-  // 10-Mar-27 Wed
-  { date: "2027-03-10", subjectId: "arithmetic_maths", topic: "Boat & Stream 4" },
-
-  // 11-Mar-27 Thu
-  { date: "2027-03-11", subjectId: "arithmetic_maths", topic: "Mixture & Alligation 1" },
-
-  // 12-Mar-27 Fri
-  { date: "2027-03-12", subjectId: "arithmetic_maths", topic: "Mixture & Alligation 2" },
-
-  // 15-Mar-27 Mon
-  { date: "2027-03-15", subjectId: "arithmetic_maths", topic: "Mixture & Alligation 3" },
-
-  // 16-Mar-27 Tue
-  { date: "2027-03-16", subjectId: "arithmetic_maths", topic: "Mixture & Alligation 4" },
-
-  // 17-Mar-27 Wed
-  { date: "2027-03-17", subjectId: "arithmetic_maths", topic: "Mixture & Alligation 5" },
-
-  // 18-Mar-27 Thu
-  { date: "2027-03-18", subjectId: "arithmetic_maths", topic: "Mixture & Alligation 6" },
-
-  // 19-Mar-27 Fri
-  { date: "2027-03-19", subjectId: "arithmetic_maths", topic: "Practice Class 1" },
-
-  // 22-Mar-27 Mon
-  { date: "2027-03-22", subjectId: "arithmetic_maths", topic: "Practice Class 2" },
-
-  // 23-Mar-27 Tue
-  { date: "2027-03-23", subjectId: "arithmetic_maths", topic: "Practice Class 3" },
-
-  // 24-Mar-27 Wed
-  { date: "2027-03-24", subjectId: "arithmetic_maths", topic: "Practice Class 4" },
+  ...POLITY_ENTRIES,
+  ...ENGLISH_ENTRIES,
+  ...ARITHMETIC_MATHS_ENTRIES,
+  ...ADVANCED_MATHS_ENTRIES,
+  ...ECONOMY_ENTRIES,
+  ...REASONING_ENTRIES,
+  ...GENERAL_SCIENCE_ENTRIES,
+  ...HISTORY_ENTRIES,
+  ...GEOGRAPHY_ENTRIES,
 ];
 
 /**
- * Generate full slot items with default status, isNoteTaken, understanding and note options
- * Perfectly aligned with the 5:30 AM Circadian & Stealth Office Routine
+ * Generate full slot items preserving each subject's exact batch timing.
  */
 function generateSeedSlots() {
-  // Group entries by date
-  const dateGroups = {};
-  PDF_TIMETABLE_ENTRIES.forEach((entry, idx) => {
-    if (!dateGroups[entry.date]) dateGroups[entry.date] = [];
-    dateGroups[entry.date].push({ ...entry, originalIndex: idx });
+  return PDF_TIMETABLE_ENTRIES.map((entry, idx) => {
+    const meta = SUBJECT_METADATA[entry.subjectId] || {};
+    const slotId = `slot_v2_${entry.date}_${entry.subjectId}_${idx}`;
+
+    return {
+      id: slotId,
+      date: entry.date,
+      originalDate: entry.date,
+      subjectId: entry.subjectId,
+      subject: meta.name || entry.subjectId,
+      teacher: meta.teacher || "Coaching Mentor",
+      timeSlot: entry.customTime || meta.timeSlot || "09:00 AM - 10:00 AM",
+      topic: entry.topic,
+      category: meta.category || "gov",
+      track: entry.subjectId === "mern_dsa" ? "mern" : "gov",
+      status: "scheduled",
+      isNoteTaken: false,
+      understanding: "pending",
+      notes: "",
+      rescheduledToDate: "",
+      rescheduledToTime: "",
+      rescheduledReason: "",
+      rescheduledFromDate: "",
+      isImportant: false,
+    };
   });
-
-  const slots = [];
-
-  Object.keys(dateGroups).forEach((dateStr) => {
-    const entries = dateGroups[dateStr];
-    
-    // Sort / assign aligned times for the day:
-    // 1. English -> Golden Morning 05:45 AM - 06:30 AM
-    // 2. MERN -> Office Afternoon 02:00 PM - 04:00 PM
-    // 3. Other SSC subjects -> Office Morning 09:45 AM - 11:15 AM and 11:30 AM - 01:00 PM
-    let officeMorningIdx = 0;
-    const officeMorningTimes = [
-      "09:45 AM - 11:15 AM",
-      "11:30 AM - 01:00 PM",
-      "04:30 PM - 05:30 PM",
-    ];
-
-    entries.forEach((entry) => {
-      const meta = SUBJECT_METADATA[entry.subjectId] || {};
-      let assignedTime = entry.customTime;
-
-      if (!assignedTime) {
-        if (entry.subjectId === "english") {
-          assignedTime = "05:45 AM - 06:30 AM"; // Golden Morning Brahma Muhurta Slot
-        } else if (entry.subjectId === "mern_dsa") {
-          assignedTime = "02:00 PM - 04:00 PM"; // Stealth Office MERN Dev (40%)
-        } else {
-          assignedTime = officeMorningTimes[officeMorningIdx % officeMorningTimes.length] || "11:30 AM - 01:00 PM";
-          officeMorningIdx++;
-        }
-      }
-
-      const slotId = `slot_${entry.date}_${entry.subjectId}_${entry.originalIndex}`;
-      slots.push({
-        id: slotId,
-        date: entry.date,
-        originalDate: entry.date,
-        subjectId: entry.subjectId,
-        subject: meta.name || entry.subjectId,
-        teacher: meta.teacher || "Coaching Mentor",
-        timeSlot: assignedTime,
-        topic: entry.topic,
-        category: meta.category || "gov",
-        track: entry.subjectId === "mern_dsa" ? "mern" : "gov",
-        status: "scheduled",
-        isNoteTaken: false,
-        understanding: "pending",
-        notes: "",
-        rescheduledToDate: "",
-        rescheduledToTime: "",
-        rescheduledReason: "",
-        rescheduledFromDate: "",
-        isImportant: false,
-      });
-    });
-  });
-
-  return slots;
 }
 
 module.exports = {
+  BATCH_VERSION,
   SUBJECT_METADATA,
   PDF_TIMETABLE_ENTRIES,
   generateSeedSlots,

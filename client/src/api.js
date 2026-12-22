@@ -207,11 +207,19 @@ export async function updateScheduleSlot(slotId, updateData) {
   });
 }
 
-export async function rescheduleSlotApi(slotId, newDate, newTime = "", reason = "") {
+export async function createScheduleSlotApi(slotData) {
+  return request("/schedule/slot", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(slotData),
+  });
+}
+
+export async function rescheduleSlotApi(slotId, newDate, newTime = "", reason = "", newTopic = "") {
   return request("/schedule/reschedule", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ slotId, newDate, newTime, reason }),
+    body: JSON.stringify({ slotId, newDate, newTime, reason, newTopic }),
   });
 }
 
@@ -223,7 +231,7 @@ export async function revertRescheduleApi(slotId) {
   });
 }
 
-export async function resetAllScheduleApi(fromDate = "2026-10-24") {
+export async function resetAllScheduleApi(fromDate = "2026-12-23") {
   if (typeof window !== "undefined") {
     Object.keys(localStorage)
       .filter((k) => k.startsWith("ht_cache_"))
@@ -234,6 +242,35 @@ export async function resetAllScheduleApi(fromDate = "2026-10-24") {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ fromDate }),
   });
+}
+
+export async function fetchReadingLogsApi() {
+  return request("/reading-logs", {}, "reading_logs");
+}
+
+export async function addReadingLogApi(entry) {
+  const current = getLocalCache("reading_logs", []);
+  const optimistic = {
+    ...entry,
+    id: entry.id || `read_${Date.now()}`,
+    createdAt: new Date().toISOString(),
+  };
+  setLocalCache("reading_logs", [optimistic, ...current]);
+
+  return request("/reading-logs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(entry),
+  });
+}
+
+export async function deleteReadingLogApi(id) {
+  const current = getLocalCache("reading_logs", []);
+  setLocalCache(
+    "reading_logs",
+    current.filter((item) => item.id !== id)
+  );
+  return request(`/reading-logs/${id}`, { method: "DELETE" });
 }
 
 export async function fetchSubjectsSummary() {

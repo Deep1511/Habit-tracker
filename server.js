@@ -25,9 +25,10 @@ const HabitDay = mongoose.model("HabitDay", HabitDaySchema);
 
 const SettingsSchema = new mongoose.Schema({
   key: { type: String, default: "main" },
-  startDate: { type: String, default: "2026-08-24" },
-  targetDate: { type: String, default: "2026-11-24" },
-  birthdayDate: { type: String, default: "2026-11-24" }, // backward compatibility
+  startDate: { type: String, default: "2026-12-23" },
+  targetDate: { type: String, default: "2027-08-20" },
+  birthdayDate: { type: String, default: "2027-08-20" }, // backward compatibility
+  batchVersion: { type: String, default: "" },
 });
 const Settings = mongoose.model("Settings", SettingsSchema);
 
@@ -626,7 +627,7 @@ app.delete("/api/exam-tracker", async (req, res) => {
 
 // ── Study Slot & New Schedule Models ─────────────────────────
 
-const { SUBJECT_METADATA, generateSeedSlots } = require("./scheduleSeed");
+const { BATCH_VERSION, SUBJECT_METADATA, generateSeedSlots } = require("./scheduleSeed");
 
 const StudySlotSchema = new mongoose.Schema({
   id: { type: String, required: true, unique: true },
@@ -666,17 +667,42 @@ const CustomTopicSchema = new mongoose.Schema({
 });
 const CustomTopic = mongoose.model("CustomTopic", CustomTopicSchema);
 
-// Auto-seed helper
+const BookReadingLogSchema = new mongoose.Schema({
+  id: { type: String, required: true, unique: true },
+  date: { type: String, required: true },
+  bookTitle: { type: String, default: "Atomic Habits" },
+  pagesRead: { type: Number, default: 0 },
+  pageRange: { type: String, default: "" },
+  takeaway: { type: String, required: true },
+  createdAt: { type: Date, default: Date.now },
+});
+const BookReadingLog = mongoose.model("BookReadingLog", BookReadingLogSchema);
+
+// Auto-seed helper (upgrades old batch once when BATCH_VERSION changes)
 let isSeeding = false;
 async function ensureScheduleSeeded() {
   if (isSeeding) return;
   isSeeding = true;
   try {
+    const settings = await Settings.findOne({ key: "main" });
     const count = await StudySlot.countDocuments();
-    if (count === 0) {
+    const needsBatchUpgrade = !settings || settings.batchVersion !== BATCH_VERSION;
+
+    if (count === 0 || needsBatchUpgrade) {
+      await StudySlot.deleteMany({});
       const defaultSlots = generateSeedSlots();
       await StudySlot.insertMany(defaultSlots, { ordered: false });
-      console.log(`✅ Seeded ${defaultSlots.length} schedule slots from PDF Study Plan`);
+      await Settings.findOneAndUpdate(
+        { key: "main" },
+        {
+          startDate: "2026-12-23",
+          targetDate: "2027-08-20",
+          birthdayDate: "2027-08-20",
+          batchVersion: BATCH_VERSION,
+        },
+        { upsert: true, new: true }
+      );
+      console.log(`✅ Seeded ${defaultSlots.length} schedule slots (${BATCH_VERSION})`);
     }
   } catch (err) {
     console.warn("Seed note:", err.message);
@@ -718,10 +744,24 @@ app.get("/api/schedule/day/:date", async (req, res) => {
   }
 });
 
-// Update single slot (status, isNoteTaken, understanding, notes, isImportant)
+// Update single slot (status, timeSlot, topic, teacher, isNoteTaken, understanding, notes, isImportant, date)
 app.put("/api/schedule/slot/:id", async (req, res) => {
   try {
-    const { status, isNoteTaken, understanding, notes, isImportant, date } = req.body;
+    const {
+      status,
+      isNoteTaken,
+      understanding,
+      notes,
+      isImportant,
+      date,
+      timeSlot,
+      topic,
+      teacher,
+      rescheduledReason,
+      rescheduledToDate,
+      rescheduledToTime,
+      rescheduledFromDate,
+    } = req.body;
     const updateData = { updatedAt: new Date() };
     if (status !== undefined) updateData.status = status;
     if (isNoteTaken !== undefined) updateData.isNoteTaken = isNoteTaken;
@@ -729,6 +769,13 @@ app.put("/api/schedule/slot/:id", async (req, res) => {
     if (notes !== undefined) updateData.notes = notes;
     if (isImportant !== undefined) updateData.isImportant = isImportant;
     if (date !== undefined) updateData.date = date;
+    if (timeSlot !== undefined) updateData.timeSlot = timeSlot;
+    if (topic !== undefined) updateData.topic = topic;
+    if (teacher !== undefined) updateData.teacher = teacher;
+    if (rescheduledReason !== undefined) updateData.rescheduledReason = rescheduledReason;
+    if (rescheduledToDate !== undefined) updateData.rescheduledToDate = rescheduledToDate;
+    if (rescheduledToTime !== undefined) updateData.rescheduledToTime = rescheduledToTime;
+    if (rescheduledFromDate !== undefined) updateData.rescheduledFromDate = rescheduledFromDate;
 
     const updated = await StudySlot.findOneAndUpdate(
       { id: req.params.id },
@@ -742,10 +789,37 @@ app.put("/api/schedule/slot/:id", async (req, res) => {
   }
 });
 
+// Add a new / extra class slot manually
+app.post("/api/schedule/slot", async (req, res) => {
+  try {
+    const { date, subjectId, timeSlot, topic, teacher } = req.body;
+    if (!date || !subjectId || !topic) {
+      return res.status(400).json({ error: "date, subjectId, and topic are required" });
+    }
+    const meta = SUBJECT_METADATA[subjectId] || {};
+    const slot = await StudySlot.create({
+      id: `slot_custom_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      date,
+      originalDate: date,
+      subjectId,
+      subject: meta.name || subjectId,
+      teacher: teacher || meta.teacher || "",
+      timeSlot: timeSlot || meta.timeSlot || "09:00 AM - 10:00 AM",
+      topic: topic.trim(),
+      category: meta.category || "gov",
+      track: subjectId === "mern_dsa" ? "mern" : "gov",
+      status: "scheduled",
+    });
+    res.json(slot);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Reschedule slot: changes date/time, marks as rescheduled, records original date
 app.post("/api/schedule/reschedule", async (req, res) => {
   try {
-    const { slotId, newDate, newTime, reason } = req.body;
+    const { slotId, newDate, newTime, reason, newTopic } = req.body;
     if (!slotId || !newDate) {
       return res.status(400).json({ error: "slotId and newDate are required" });
     }
@@ -753,16 +827,16 @@ app.post("/api/schedule/reschedule", async (req, res) => {
     const slot = await StudySlot.findOne({ id: slotId });
     if (!slot) return res.status(404).json({ error: "Slot not found" });
 
-    const originalDate = slot.originalDate || slot.date;
     const oldDate = slot.date;
 
     slot.status = "rescheduled";
     slot.rescheduledToDate = newDate;
     slot.rescheduledToTime = newTime || slot.timeSlot;
-    slot.rescheduledReason = reason || "Postponed / Rescheduled";
+    slot.rescheduledReason = reason || "Postponed / Shifted to another day";
     slot.rescheduledFromDate = oldDate;
     slot.date = newDate;
     if (newTime) slot.timeSlot = newTime;
+    if (newTopic) slot.topic = newTopic;
     slot.updatedAt = new Date();
 
     await slot.save();
@@ -772,14 +846,16 @@ app.post("/api/schedule/reschedule", async (req, res) => {
   }
 });
 
-// Revert rescheduled slot back to original date
+// Revert rescheduled or cancelled slot back to original date & timing
 app.post("/api/schedule/revert-reschedule", async (req, res) => {
   try {
     const { slotId } = req.body;
     const slot = await StudySlot.findOne({ id: slotId });
     if (!slot) return res.status(404).json({ error: "Slot not found" });
 
-    slot.date = slot.originalDate;
+    const meta = SUBJECT_METADATA[slot.subjectId] || {};
+    slot.date = slot.originalDate || slot.date;
+    if (meta.timeSlot) slot.timeSlot = meta.timeSlot;
     slot.status = "scheduled";
     slot.rescheduledToDate = "";
     slot.rescheduledToTime = "";
@@ -788,21 +864,21 @@ app.post("/api/schedule/revert-reschedule", async (req, res) => {
     slot.updatedAt = new Date();
 
     await slot.save();
-    res.json({ message: "Slot reverted to original date", slot });
+    res.json({ message: "Slot restored to original schedule", slot });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// Reset past data and start fresh from today (default 2026-10-24)
+// Reset past data and start fresh from today
 app.post("/api/schedule/reset-all", async (req, res) => {
   try {
-    const fromDate = req.body.fromDate || "2026-10-24";
+    const fromDate = req.body.fromDate || "2026-12-23";
     
-    // 1. Wipe past habits before fromDate or wipe all habits if requested
+    // 1. Wipe past habits
     await HabitDay.deleteMany({});
     
-    // 2. Wipe study slots and re-seed
+    // 2. Wipe study slots and re-seed new batch
     await StudySlot.deleteMany({});
     await CustomTopic.deleteMany({});
     
@@ -812,15 +888,60 @@ app.post("/api/schedule/reset-all", async (req, res) => {
     // 3. Update settings start date to today
     await Settings.findOneAndUpdate(
       { key: "main" },
-      { startDate: fromDate, targetDate: "2027-03-24", birthdayDate: "2027-03-24" },
+      {
+        startDate: fromDate,
+        targetDate: "2027-08-20",
+        birthdayDate: "2027-08-20",
+        batchVersion: BATCH_VERSION,
+      },
       { upsert: true, new: true }
     );
 
     res.json({
-      message: `System reset fresh from ${fromDate}. All past data wiped and full PDF timetable initialized!`,
+      message: `System reset fresh from ${fromDate}. New SSC CGL batch timetable initialized!`,
       totalSlots: freshSlots.length,
       startDate: fromDate,
     });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ── Daily Book Reading & Key Learnings Routes (Atomic Habits) ─
+
+app.get("/api/reading-logs", async (req, res) => {
+  try {
+    const logs = await BookReadingLog.find({}).sort({ date: -1, createdAt: -1 });
+    res.json(logs);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/reading-logs", async (req, res) => {
+  try {
+    const { date, bookTitle, pagesRead, pageRange, takeaway } = req.body;
+    if (!takeaway || !takeaway.trim()) {
+      return res.status(400).json({ error: "Please write at least one line about what you learned." });
+    }
+    const entry = await BookReadingLog.create({
+      id: `read_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      date: date || new Date().toISOString().slice(0, 10),
+      bookTitle: (bookTitle || "Atomic Habits").trim(),
+      pagesRead: Number(pagesRead) || 0,
+      pageRange: (pageRange || "").trim(),
+      takeaway: takeaway.trim(),
+    });
+    res.json(entry);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete("/api/reading-logs/:id", async (req, res) => {
+  try {
+    await BookReadingLog.deleteOne({ id: req.params.id });
+    res.json({ message: "Reading log deleted" });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

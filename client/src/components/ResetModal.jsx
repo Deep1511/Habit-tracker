@@ -6,7 +6,7 @@ export default function ResetModal({
   onConfirmReset,
   isResetting,
 }) {
-  const [fromDate, setFromDate] = useState("2026-10-24");
+  const [fromDate, setFromDate] = useState("2026-12-23");
 
   if (!isOpen) return null;
 
@@ -44,10 +44,9 @@ export default function ResetModal({
               What this action will do:
             </p>
             <ul className="list-disc list-inside space-y-1 text-slate-300">
-              <li>Wipe all outdated historical test logs and prior schedules.</li>
-              <li>Seed the complete 499-slot timetable from the PDF Study Plan.</li>
-              <li>Initialize day-by-day MERN Stack & Striver DSA tracking starting from today.</li>
-              <li>Set your preparation kickoff benchmark to <strong>today ({fromDate})</strong>.</li>
+              <li>Wipe old batch schedules &amp; past clutter.</li>
+              <li>Seed the complete new SSC CGL Batch timetable (Dec 23, 2026 – Aug 20, 2027).</li>
+              <li>Set your fresh restart benchmark to <strong>{fromDate}</strong>.</li>
             </ul>
           </div>
 
