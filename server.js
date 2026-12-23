@@ -846,6 +846,81 @@ app.post("/api/schedule/reschedule", async (req, res) => {
   }
 });
 
+// Cascade-shift a subject forward by 1 scheduled class day (no collision with next day's class!)
+function nextBatchWeekday(dateStr) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(y, m - 1, d, 12, 0, 0);
+  do {
+    dt.setDate(dt.getDate() + 1);
+  } while (dt.getDay() === 0 || dt.getDay() === 6);
+  const yy = dt.getFullYear();
+  const mm = String(dt.getMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getDate()).padStart(2, "0");
+  return `${yy}-${mm}-${dd}`;
+}
+
+app.post("/api/schedule/cascade-subject", async (req, res) => {
+  try {
+    const { slotId, reason } = req.body;
+    if (!slotId) {
+      return res.status(400).json({ error: "slotId is required" });
+    }
+
+    const startSlot = await StudySlot.findOne({ id: slotId });
+    if (!startSlot) return res.status(404).json({ error: "Slot not found" });
+
+    const upcoming = await StudySlot.find({
+      subjectId: startSlot.subjectId,
+      date: { $gte: startSlot.date },
+      $or: [
+        { id: slotId },
+        { status: { $nin: ["completed", "cancelled"] } },
+      ],
+    }).sort({ date: 1, id: 1 });
+
+    if (upcoming.length === 0) {
+      return res.json({ message: "No upcoming slots to shift", updatedCount: 0 });
+    }
+
+    const uniqueDates = Array.from(new Set(upcoming.map((s) => s.date))).sort();
+    const afterLastDate = nextBatchWeekday(uniqueDates[uniqueDates.length - 1]);
+    const finalReason = reason || "Class cancelled / batch shifted +1 lecture";
+
+    const ops = upcoming.map((s) => {
+      const idx = uniqueDates.indexOf(s.date);
+      const targetDate =
+        idx >= 0 && idx + 1 < uniqueDates.length ? uniqueDates[idx + 1] : afterLastDate;
+
+      return {
+        updateOne: {
+          filter: { id: s.id },
+          update: {
+            $set: {
+              date: targetDate,
+              status: "rescheduled",
+              rescheduledFromDate: s.date,
+              rescheduledToDate: targetDate,
+              rescheduledReason: finalReason,
+              updatedAt: new Date(),
+            },
+          },
+        },
+      };
+    });
+
+    await StudySlot.bulkWrite(ops);
+    const firstMovedTo = uniqueDates.length > 1 ? uniqueDates[1] : afterLastDate;
+
+    res.json({
+      message: `Shifted ${upcoming.length} upcoming ${startSlot.subject} classes forward by 1 lecture (starts ${firstMovedTo})`,
+      updatedCount: upcoming.length,
+      firstMovedTo,
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Revert rescheduled or cancelled slot back to original date & timing
 app.post("/api/schedule/revert-reschedule", async (req, res) => {
   try {

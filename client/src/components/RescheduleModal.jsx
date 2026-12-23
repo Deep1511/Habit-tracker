@@ -6,6 +6,7 @@ export default function RescheduleModal({
   onClose,
   slot,
   onReschedule,
+  onCascadeSubject,
   onEditSlot,
   onRevert,
 }) {
@@ -161,9 +162,35 @@ export default function RescheduleModal({
         <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4">
           {mode === "shift" && (
             <>
+              {onCascadeSubject && (
+                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/25 space-y-2">
+                  <div className="text-xs font-semibold text-amber-200 flex items-center gap-1.5">
+                    <i className="fa-solid fa-forward-step"></i>
+                    <span>Teacher Cancelled / Whole Subject Delayed?</span>
+                  </div>
+                  <p className="text-[11px] text-[#cbd5d3] leading-relaxed">
+                    Instead of colliding with tomorrow&apos;s class, push this topic AND all upcoming <strong>{slot.subject}</strong> classes forward by 1 lecture day automatically.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onCascadeSubject(
+                        slot.id,
+                        reason.trim() || `${slot.subject} batch shifted +1 lecture`
+                      );
+                      onClose();
+                    }}
+                    className="w-full py-2 px-3 rounded-lg bg-amber-600/80 hover:bg-amber-600 text-white text-xs font-semibold transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <i className="fa-solid fa-layer-group text-[11px]"></i>
+                    <span>Push All Upcoming {slot.subject} Classes +1 Day (No Clash)</span>
+                  </button>
+                </div>
+              )}
+
               <div>
                 <label className="text-xs font-semibold text-slate-300 block mb-1.5">
-                  Quick Shift To Another Date:
+                  Or Shift ONLY This Lecture (e.g. to Weekend):
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   <button

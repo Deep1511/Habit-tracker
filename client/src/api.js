@@ -223,6 +223,14 @@ export async function rescheduleSlotApi(slotId, newDate, newTime = "", reason = 
   });
 }
 
+export async function cascadeSubjectApi(slotId, reason = "") {
+  return request("/schedule/cascade-subject", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ slotId, reason }),
+  });
+}
+
 export async function revertRescheduleApi(slotId) {
   return request("/schedule/revert-reschedule", {
     method: "POST",

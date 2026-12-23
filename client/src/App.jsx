@@ -3,6 +3,7 @@ import {
   fetchSchedule,
   updateScheduleSlot,
   rescheduleSlotApi,
+  cascadeSubjectApi,
   revertRescheduleApi,
   resetAllScheduleApi,
   fetchSubjectsSummary,
@@ -150,6 +151,18 @@ export default function App() {
     }
   };
 
+  const handleCascadeSubject = async (slotId, reason) => {
+    try {
+      const res = await cascadeSubjectApi(slotId, reason);
+      showToast(res.message || "Subject classes shifted forward by 1 day", "success");
+      await loadData();
+      if (res.firstMovedTo) setActiveDateStr(res.firstMovedTo);
+    } catch (err) {
+      console.error(err);
+      showToast("Failed to shift subject: " + err.message, "warning");
+    }
+  };
+
   const handleEditSlot = async (slotId, updates) => {
     setAllSlots((prev) =>
       prev.map((s) => (s.id === slotId ? { ...s, ...updates } : s))
@@ -285,6 +298,7 @@ export default function App() {
         onClose={() => setRescheduleSlot(null)}
         slot={rescheduleSlot}
         onReschedule={handleReschedule}
+        onCascadeSubject={handleCascadeSubject}
         onEditSlot={handleEditSlot}
         onRevert={handleRevertReschedule}
       />

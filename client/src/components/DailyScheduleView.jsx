@@ -1,31 +1,9 @@
 import { useState, useMemo, useEffect } from "react";
 import { SUBJECT_METADATA } from "../data/scheduleMasterData";
+import { MERN_FOUNDATION_TRACKS } from "../data/mernFoundationData";
 import { formatLocalDate, addDaysToDateStr, formatDayName } from "../utils/dateUtils";
 
-const MERN_QUEUE = [
-  "Execution Context, Call Stack & Hoisting",
-  "Scope Chain, Lexical Environment & Closures",
-  "Promises, async/await & Error Handling",
-  "Event Loop (Microtask vs Macrotask Queue)",
-  "Array Methods (map, filter, reduce, find)",
-  "Debounce, Throttle & Deep Clone",
-  "Functional Components, Props vs State",
-  "useState, useEffect (Dependencies & Cleanup), useRef",
-  "Controlled Forms & Validation",
-  "Context API & Redux Toolkit Basics",
-  "useMemo, useCallback & React.memo",
-  "Custom Hooks (useDebounce, useFetch)",
-  "Node.js Event Loop & Core Modules (fs, path)",
-  "Express Routing & Middleware Chain",
-  "Centralized Error Handling & Input Validation",
-  "REST API Design & HTTP Status Codes",
-  "JWT Authentication & Protected Routes (RBAC)",
-  "CRUD Operations & Query Operators",
-  "Mongoose Schemas, Models & Validation",
-  "Embedded vs Referenced Relations (1:1, 1:N)",
-  "Indexing & explain() Basics",
-  "Aggregation ($match, $group, $lookup, $project)",
-];
+const ALL_MERN_TOPICS = MERN_FOUNDATION_TRACKS.flatMap((tr) => tr.topics);
 
 export default function DailyScheduleView({
   slots = [],
@@ -139,12 +117,29 @@ export default function DailyScheduleView({
       const raw = localStorage.getItem("mern_foundation_checks_v1");
       if (raw) checkedMern = JSON.parse(raw);
     } catch {}
-    const checkedValues = Object.values(checkedMern).filter(Boolean).length;
-    const nextTopic = MERN_QUEUE[checkedValues] || MERN_QUEUE[0];
+    const nextTopic = ALL_MERN_TOPICS.find((t) => !checkedMern[t.id]) || ALL_MERN_TOPICS[0];
     return {
       kind: "mern",
-      label: `Evening MERN (40m): ${nextTopic}`,
+      label: `Evening MERN (45m): ${nextTopic.name}`,
     };
+  }, [slots]);
+
+  // Detect same-day time or same-subject overlaps among active (non-cancelled) classes
+  const overlapSlotIds = useMemo(() => {
+    const active = slots.filter((s) => s.status !== "cancelled");
+    const timeCounts = {};
+    const subjCounts = {};
+    active.forEach((s) => {
+      if (s.timeSlot) timeCounts[s.timeSlot] = (timeCounts[s.timeSlot] || 0) + 1;
+      subjCounts[s.subjectId] = (subjCounts[s.subjectId] || 0) + 1;
+    });
+    const flagged = new Set();
+    active.forEach((s) => {
+      if ((s.timeSlot && timeCounts[s.timeSlot] > 1) || subjCounts[s.subjectId] > 1) {
+        flagged.add(s.id);
+      }
+    });
+    return flagged;
   }, [slots]);
 
   // Lightweight 3-day / 7-day recall & active doubts list (hidden if empty)
@@ -595,6 +590,15 @@ export default function DailyScheduleView({
                       {isRescheduled && (
                         <span className="text-[10px] font-medium px-2 py-0.5 rounded-lg bg-amber-500/15 border border-amber-400/30 text-amber-200">
                           Shifted {slot.rescheduledFromDate ? `from ${slot.rescheduledFromDate}` : ""}
+                        </span>
+                      )}
+
+                      {overlapSlotIds.has(slot.id) && (
+                        <span
+                          className="text-[10px] font-medium px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200"
+                          title="Another class is on this same time or subject today — use Edit / Shift"
+                        >
+                          ⚠️ Time / Subject Overlap
                         </span>
                       )}
 

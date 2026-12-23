@@ -1,54 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { getMernTracker, updateMernTracker, getLocalCache } from "../api";
-
-const FOUNDATION_TRACKS = [
-  {
-    id: "mern_js",
-    name: "JavaScript Core",
-    topics: [
-      { id: "js_ec", name: "Execution Context, Call Stack & Hoisting" },
-      { id: "js_closure", name: "Scope Chain, Lexical Environment & Closures" },
-      { id: "js_async", name: "Promises, async/await & Error Handling" },
-      { id: "js_loop", name: "Event Loop (Microtask vs Macrotask Queue)" },
-      { id: "js_arr", name: "Array Methods (map, filter, reduce, find)" },
-      { id: "js_perf", name: "Debounce, Throttle & Deep Clone" },
-    ],
-  },
-  {
-    id: "mern_react",
-    name: "React.js Core",
-    topics: [
-      { id: "react_state", name: "Functional Components, Props vs State" },
-      { id: "react_hooks", name: "useState, useEffect (Dependencies & Cleanup), useRef" },
-      { id: "react_forms", name: "Controlled Forms & Validation" },
-      { id: "react_ctx", name: "Context API & Redux Toolkit Basics" },
-      { id: "react_perf", name: "useMemo, useCallback & React.memo" },
-      { id: "react_custom", name: "Custom Hooks (useDebounce, useFetch)" },
-    ],
-  },
-  {
-    id: "mern_node",
-    name: "Node.js & Express",
-    topics: [
-      { id: "node_arch", name: "Node.js Event Loop & Core Modules (fs, path)" },
-      { id: "node_mw", name: "Express Routing & Middleware Chain" },
-      { id: "node_err", name: "Centralized Error Handling & Input Validation" },
-      { id: "node_rest", name: "REST API Design & HTTP Status Codes" },
-      { id: "node_auth", name: "JWT Authentication & Protected Routes (RBAC)" },
-    ],
-  },
-  {
-    id: "mern_mongo",
-    name: "MongoDB Core",
-    topics: [
-      { id: "db_crud", name: "CRUD Operations & Query Operators" },
-      { id: "db_schema", name: "Mongoose Schemas, Models & Validation" },
-      { id: "db_rel", name: "Embedded vs Referenced Relations (1:1, 1:N)" },
-      { id: "db_index", name: "Indexing & explain() Basics" },
-      { id: "db_agg", name: "Aggregation ($match, $group, $lookup, $project)" },
-    ],
-  },
-];
+import { MERN_FOUNDATION_TRACKS } from "../data/mernFoundationData";
 
 const STORAGE_KEY = "mern_foundation_checks_v1";
 
@@ -98,7 +50,7 @@ export default function MernTrackView() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       } catch {}
 
-      const subjectsPayload = FOUNDATION_TRACKS.map((track, idx) => ({
+      const subjectsPayload = MERN_FOUNDATION_TRACKS.map((track, idx) => ({
         id: track.id,
         name: track.name,
         order: idx,
@@ -117,7 +69,7 @@ export default function MernTrackView() {
   const { totalCount, doneCount } = useMemo(() => {
     let total = 0;
     let done = 0;
-    FOUNDATION_TRACKS.forEach((tr) => {
+    MERN_FOUNDATION_TRACKS.forEach((tr) => {
       total += tr.topics.length;
       tr.topics.forEach((t) => {
         if (checkedMap[t.id]) done++;
@@ -130,8 +82,8 @@ export default function MernTrackView() {
 
   const visibleTracks =
     activeTrack === "all"
-      ? FOUNDATION_TRACKS
-      : FOUNDATION_TRACKS.filter((t) => t.id === activeTrack);
+      ? MERN_FOUNDATION_TRACKS
+      : MERN_FOUNDATION_TRACKS.filter((t) => t.id === activeTrack);
 
   return (
     <div className="space-y-5 animate-fadeIn">
@@ -140,14 +92,14 @@ export default function MernTrackView() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-teal-500/15 text-teal-200 border border-teal-400/25">
-              GENAI PAUSED
+              FROM ZERO • GENAI PAUSED
             </span>
             <h2 className="text-lg font-semibold text-[#e5eae8]">
-              MERN Stack Foundation Checklist
+              MERN Stack From Scratch
             </h2>
           </div>
           <p className="text-xs text-[#93a3a8]">
-            Focus on 1 topic for 30–40 mins at 8:00 PM. Steady fundamentals, zero pressure.
+            At 8:00 PM (45 min), cover just <strong>2–3 small topics</strong> in order. No rushing — build rock-solid basics.
           </p>
         </div>
 
@@ -178,9 +130,9 @@ export default function MernTrackView() {
               : "bg-[#141a1e] border-slate-400/10 text-[#93a3a8] hover:text-[#e5eae8]"
           }`}
         >
-          All Modules
+          All Modules ({totalCount})
         </button>
-        {FOUNDATION_TRACKS.map((tr) => (
+        {MERN_FOUNDATION_TRACKS.map((tr) => (
           <button
             key={tr.id}
             type="button"
@@ -210,7 +162,7 @@ export default function MernTrackView() {
               </div>
 
               <div className="space-y-1.5">
-                {track.topics.map((topic) => {
+                {track.topics.map((topic, idx) => {
                   const isDone = Boolean(checkedMap[topic.id]);
                   return (
                     <label
@@ -229,8 +181,11 @@ export default function MernTrackView() {
                         type="checkbox"
                         checked={isDone}
                         readOnly
-                        className="accent-emerald-400 w-4 h-4 cursor-pointer"
+                        className="accent-emerald-400 w-4 h-4 cursor-pointer shrink-0"
                       />
+                      <span className="font-mono text-[10px] text-[#93a3a8] shrink-0">
+                        {idx + 1}.
+                      </span>
                       <span>{topic.name}</span>
                     </label>
                   );
