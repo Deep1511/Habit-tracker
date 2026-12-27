@@ -282,7 +282,11 @@ export default function App() {
         {activeTab === "mern" && <MernTrackView />}
 
         {activeTab === "routine" && (
-          <DailyBioRoutineHub activeDateStr={activeDateStr} showToast={showToast} />
+          <DailyBioRoutineHub
+            activeDateStr={activeDateStr}
+            onDateChange={setActiveDateStr}
+            showToast={showToast}
+          />
         )}
       </main>
 

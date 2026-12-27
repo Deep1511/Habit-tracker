@@ -70,3 +70,28 @@ export const MERN_FOUNDATION_TRACKS = [
     ],
   },
 ];
+
+export const REACT_PREP_TRACK = {
+  id: "react_lec_prep",
+  name: "0. React Lecture Prep (Starts Jan 4)",
+  topics: [
+    { id: "rprep_1_1", name: "Lec 1 (Mon 28 Dec): Full 10-Lecture Course Outline (1-Page Map)" },
+    { id: "rprep_1_2", name: "Lec 1: What is React, SPA vs MPA & Virtual DOM (Notes)" },
+    { id: "rprep_1_3", name: "Lec 1 Demo: Vite Setup, main.jsx -> App.jsx & First Component" },
+    { id: "rprep_2_1", name: "Lec 2 (Tue 29 Dec): JSX Rules (Single Root, className, {} Expressions)" },
+    { id: "rprep_2_2", name: "Lec 2: Component Splitting + Import / Export Explained" },
+    { id: "rprep_2_3", name: "Lec 2 Demo: Build Reusable Profile Card Component" },
+    { id: "rprep_3_1", name: "Lec 3 (Wed 30 Dec): Props (Parent -> Child, Destructuring, children)" },
+    { id: "rprep_3_2", name: "Lec 3: Rendering Arrays with .map() & Why key={id} Matters" },
+    { id: "rprep_3_3", name: "Lec 3 Demo: Render Dynamic Card List from Data Array" },
+    { id: "rprep_4_1", name: "Lec 4 (Thu 31 Dec): Conditional Rendering (&&, ?:, Early Return)" },
+    { id: "rprep_4_2", name: "Lec 4: Event Handling (onClick, onChange, Passing Args)" },
+    { id: "rprep_4_3", name: "Lec 4 Demo: Intro to useState (Live Counter & Toggle)" },
+    { id: "rprep_5_1", name: "Lec 5 (Fri 1 Jan): useState Objects & Arrays (Immutable Spread/Filter)" },
+    { id: "rprep_5_2", name: "Lec 5: Controlled Forms (value, onChange, onSubmit + Validation)" },
+    { id: "rprep_5_3", name: "Lec 5 Demo: Build Mini Todo / Task Form App" },
+    { id: "rprep_6_1", name: "Lec 6 (Sat 2 Jan): useEffect Basics (Mount, Dependency [], Cleanup)" },
+    { id: "rprep_6_2", name: "Lec 6 Demo: Fetch API Data + Loading & Error UI States" },
+    { id: "rprep_6_3", name: "Dry Run (Sun 3 Jan): Speak Lec 1 & 2 Out Loud + Test All Code" },
+  ],
+};
