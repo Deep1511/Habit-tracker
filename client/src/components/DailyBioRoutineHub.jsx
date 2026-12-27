@@ -2,17 +2,43 @@ import { useState, useEffect, useMemo } from "react";
 import { formatLocalDate, addDaysToDateStr, formatDayName } from "../utils/dateUtils";
 import BookReadingLog from "./BookReadingLog";
 
-const DAILY_HABITS = [
+const WEEKDAY_HABITS = [
   { id: "morning_walk", label: "Morning Run / Walk", time: "5:45 AM", icon: "fa-person-walking" },
-  { id: "office_ssc", label: "SSC Batch Classes at Desk", time: "11 AM – 4 PM", icon: "fa-graduation-cap" },
+  { id: "office_tech", label: "Office: React Prep / MERN / GenAI (30m)", time: "At Office", icon: "fa-code" },
   { id: "lunch_walk", label: "Lunch 1–2 PM + 10m Walk", time: "1:00 PM", icon: "fa-utensils" },
-  { id: "evening_mern", label: "MERN Foundation (40m)", time: "8:00 PM", icon: "fa-code" },
-  { id: "night_sleep", label: "Stretch, Phone Away & Sleep", time: "10:00 PM", icon: "fa-moon" },
+  { id: "evening_ssc", label: "Evening: 1–2 SSC CGL Lectures", time: "7:45 – 9:15 PM", icon: "fa-graduation-cap" },
+  { id: "night_sleep", label: "Atomic Habits + Sleep by 10 PM", time: "9:30 – 10:00 PM", icon: "fa-moon" },
+];
+
+const SATURDAY_HABITS = [
+  { id: "morning_walk", label: "Morning Run / Walk", time: "5:45 AM", icon: "fa-person-walking" },
+  { id: "sat_ssc", label: "SSC CGL Catch-Up (2–3 Lectures)", time: "9:30 AM", icon: "fa-graduation-cap" },
+  { id: "sat_react", label: "React Teaching Prep / MERN Polish", time: "Afternoon", icon: "fa-code" },
+  { id: "sat_mandir", label: "Mandir & Relaxed Evening", time: "6:45 PM", icon: "fa-hands-praying" },
+  { id: "night_sleep", label: "Atomic Habits + Sleep by 10 PM", time: "9:30 – 10:00 PM", icon: "fa-moon" },
+];
+
+const SUNDAY_HABITS = [
+  { id: "morning_walk", label: "Gentle Morning Walk", time: "6:00 AM", icon: "fa-person-walking" },
+  { id: "sun_review", label: "Weekly Doubts & Notes Recap", time: "9:30 AM", icon: "fa-circle-question" },
+  { id: "sun_rest", label: "Guilt-Free Rest & Family Time", time: "11:00 AM+", icon: "fa-couch" },
+  { id: "sun_mandir", label: "Mandir Visit", time: "6:45 PM", icon: "fa-hands-praying" },
+  { id: "night_sleep", label: "Atomic Habits + 10 PM Sleep", time: "9:30 – 10:00 PM", icon: "fa-moon" },
 ];
 
 export default function DailyBioRoutineHub({ activeDateStr, showToast }) {
   const dateKey = activeDateStr || formatLocalDate(new Date());
   const storageKey = `calm_habits_${dateKey}`;
+
+  const dayOfWeek = useMemo(() => {
+    const [y, m, d] = dateKey.split("-").map(Number);
+    return new Date(y, m - 1, d, 12, 0, 0).getDay();
+  }, [dateKey]);
+
+  const activeHabitsList =
+    dayOfWeek === 6 ? SATURDAY_HABITS : dayOfWeek === 0 ? SUNDAY_HABITS : WEEKDAY_HABITS;
+  const dayLabel =
+    dayOfWeek === 6 ? "Saturday (Holiday)" : dayOfWeek === 0 ? "Sunday (Holiday)" : "Weekday (Office)";
 
   const [habits, setHabits] = useState(() => {
     try {
@@ -61,7 +87,7 @@ export default function DailyBioRoutineHub({ activeDateStr, showToast }) {
   const breathCycle = (180 - breathSecs) % 10; // 0-3 Inhale 4s, 4-9 Exhale 6s
   const breathCue = breathCycle < 4 ? "Inhale gently (4s)..." : "Exhale slowly (6s)...";
 
-  const doneCount = DAILY_HABITS.filter((h) => habits[h.id]).length;
+  const doneCount = activeHabitsList.filter((h) => habits[h.id]).length;
 
   // Last 7 days consistency dots (Solid >= 3, Min Win = 1-2 or book logged, Empty = 0)
   const weeklyDots = useMemo(() => {
@@ -141,19 +167,21 @@ export default function DailyBioRoutineHub({ activeDateStr, showToast }) {
           <div>
             <h2 className="text-base sm:text-lg font-semibold text-[#e5eae8] flex items-center gap-2">
               <i className="fa-solid fa-leaf text-emerald-300"></i>
-              <span>Daily 5-Point Check-In ({dateKey})</span>
+              <span>Daily 5-Point Check-In ({dateKey} • {dayLabel})</span>
             </h2>
             <p className="text-xs text-[#93a3a8] mt-0.5">
-              Start small and stay consistent — no complicated checklists.
+              {dayOfWeek === 0 || dayOfWeek === 6
+                ? "Weekend Holiday Routine — catch up calmly and rest without guilt."
+                : "Weekday Routine — Tech (React/MERN/GenAI) at office, SSC CGL lectures peacefully at home."}
             </p>
           </div>
           <div className="px-3 py-1.5 rounded-xl bg-[#131a1e] border border-slate-400/10 text-xs font-mono text-emerald-300 self-start sm:self-auto">
-            {doneCount} / {DAILY_HABITS.length} Done
+            {doneCount} / {activeHabitsList.length} Done
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-          {DAILY_HABITS.map((h) => {
+          {activeHabitsList.map((h) => {
             const checked = Boolean(habits[h.id]);
             return (
               <button

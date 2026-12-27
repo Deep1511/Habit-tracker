@@ -904,9 +904,76 @@ function generateSeedSlots() {
   });
 }
 
+/**
+ * Safe additive slots for Dec 28 - Jan 3 React Lecture Prep (Jan 4 Company Training).
+ * Uses unique IDs (slot_react_prep_*) so existing SSC slots are never touched.
+ */
+function generateReactPrepSlots() {
+  const prepDays = [
+    {
+      date: "2026-12-28",
+      timeSlot: "04:00 PM - 05:00 PM",
+      topic: "React Prep Day 1: Course Outline + Lec 1 (What is React, Virtual DOM, Vite Setup, First Component)",
+    },
+    {
+      date: "2026-12-29",
+      timeSlot: "04:00 PM - 05:00 PM",
+      topic: "React Prep Day 2: Lec 2 Notes & Demo (JSX Rules, Expressions, Import/Export, Profile Card)",
+    },
+    {
+      date: "2026-12-30",
+      timeSlot: "04:00 PM - 05:00 PM",
+      topic: "React Prep Day 3: Lec 3 Notes & Demo (Props, Destructuring, children, .map() Lists & Keys)",
+    },
+    {
+      date: "2026-12-31",
+      timeSlot: "04:00 PM - 05:00 PM",
+      topic: "React Prep Day 4: Lec 4 Notes & Demo (Conditional Rendering, Events, Intro to useState Counter/Toggle)",
+    },
+    {
+      date: "2027-01-01",
+      timeSlot: "04:00 PM - 05:00 PM",
+      topic: "React Prep Day 5: Lec 5 Notes & Demo (useState Objects/Arrays, Controlled Forms, Mini Todo Demo)",
+    },
+    {
+      date: "2027-01-02",
+      timeSlot: "10:00 AM - 11:30 AM",
+      topic: "React Prep Day 6: Lec 6 Notes (useEffect, API Fetch, Loading/Error) + Polish Lec 1-5 Snippets",
+    },
+    {
+      date: "2027-01-03",
+      timeSlot: "10:00 AM - 11:00 AM",
+      topic: "React Prep Day 7: Dry Run Lecture 1 & 2 Out Loud (1 hr) + Verify Live Code Demos",
+    },
+  ];
+
+  return prepDays.map((item) => ({
+    id: `slot_react_prep_${item.date}`,
+    date: item.date,
+    originalDate: item.date,
+    subjectId: "mern_dsa",
+    subject: "React Lecture Prep (Jan 4)",
+    teacher: "Company Training Prep",
+    timeSlot: item.timeSlot,
+    topic: item.topic,
+    category: "mern",
+    track: "mern",
+    status: "scheduled",
+    isNoteTaken: false,
+    understanding: "pending",
+    notes: "",
+    rescheduledToDate: "",
+    rescheduledToTime: "",
+    rescheduledReason: "",
+    rescheduledFromDate: "",
+    isImportant: true,
+  }));
+}
+
 module.exports = {
   BATCH_VERSION,
   SUBJECT_METADATA,
   PDF_TIMETABLE_ENTRIES,
   generateSeedSlots,
+  generateReactPrepSlots,
 };

@@ -627,7 +627,7 @@ app.delete("/api/exam-tracker", async (req, res) => {
 
 // ── Study Slot & New Schedule Models ─────────────────────────
 
-const { BATCH_VERSION, SUBJECT_METADATA, generateSeedSlots } = require("./scheduleSeed");
+const { BATCH_VERSION, SUBJECT_METADATA, generateSeedSlots, generateReactPrepSlots } = require("./scheduleSeed");
 
 const StudySlotSchema = new mongoose.Schema({
   id: { type: String, required: true, unique: true },
@@ -703,6 +703,14 @@ async function ensureScheduleSeeded() {
         { upsert: true, new: true }
       );
       console.log(`✅ Seeded ${defaultSlots.length} schedule slots (${BATCH_VERSION})`);
+    }
+
+    // Safely add Dec 28 - Jan 3 React Lecture Prep slots once without touching SSC slots
+    const hasReactPrep = await StudySlot.exists({ id: { $regex: /^slot_react_prep_/ } });
+    if (!hasReactPrep) {
+      const prepSlots = generateReactPrepSlots();
+      await StudySlot.insertMany(prepSlots, { ordered: false });
+      console.log(`✅ Added ${prepSlots.length} React Lecture Prep slots (Dec 28 – Jan 3)`);
     }
   } catch (err) {
     console.warn("Seed note:", err.message);
@@ -930,7 +938,9 @@ app.post("/api/schedule/revert-reschedule", async (req, res) => {
 
     const meta = SUBJECT_METADATA[slot.subjectId] || {};
     slot.date = slot.originalDate || slot.date;
-    if (meta.timeSlot) slot.timeSlot = meta.timeSlot;
+    if (!slot.id.startsWith("slot_react_prep_") && meta.timeSlot) {
+      slot.timeSlot = meta.timeSlot;
+    }
     slot.status = "scheduled";
     slot.rescheduledToDate = "";
     slot.rescheduledToTime = "";
@@ -957,7 +967,7 @@ app.post("/api/schedule/reset-all", async (req, res) => {
     await StudySlot.deleteMany({});
     await CustomTopic.deleteMany({});
     
-    const freshSlots = generateSeedSlots();
+    const freshSlots = [...generateSeedSlots(), ...generateReactPrepSlots()];
     await StudySlot.insertMany(freshSlots);
 
     // 3. Update settings start date to today

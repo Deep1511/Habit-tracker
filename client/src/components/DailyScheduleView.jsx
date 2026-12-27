@@ -378,28 +378,28 @@ export default function DailyScheduleView({
             {(routineMode === "saturday"
               ? [
                   { time: "05:45 AM", label: "Walk / Run", desc: "Steady morning pace" },
-                  { time: "09:30 AM", label: "MERN Foundation", desc: "60m calm practice" },
-                  { time: "11:00 AM", label: "SSC Catch-Up", desc: "Max 2–3 shifted classes" },
+                  { time: "09:30 AM", label: "SSC Catch-Up", desc: "2–3 recorded lectures @ 1.25x" },
                   { time: "01:30 PM", label: "Lunch & Rest", desc: "Family & recharge" },
+                  { time: "04:00 PM", label: "React Prep / MERN", desc: "Calm polish (optional)" },
                   { time: "06:45 PM", label: "Mandir", desc: "Evening reset" },
-                  { time: "09:15 PM", label: "Atomic Habits", desc: "5–10p + 10 PM sleep" },
+                  { time: "09:30 PM", label: "Atomic Habits", desc: "5–10p + 10 PM sleep" },
                 ]
               : routineMode === "sunday"
               ? [
                   { time: "06:00 AM", label: "Gentle Walk", desc: "Fresh air" },
-                  { time: "09:30 AM", label: "Notes & Recap", desc: "Max 1 class + review" },
+                  { time: "09:30 AM", label: "Doubts & Notes Recap", desc: "45–60m weekly review" },
                   { time: "11:00 AM", label: "Guilt-Free Rest", desc: "Full Sunday off" },
                   { time: "06:45 PM", label: "Mandir", desc: "Calm evening" },
-                  { time: "09:15 PM", label: "Atomic Habits", desc: "5–10p + 1-line log" },
+                  { time: "09:30 PM", label: "Atomic Habits", desc: "5–10p + 1-line log" },
                   { time: "10:00 PM", label: "Sleep", desc: "Ready for Monday" },
                 ]
               : [
                   { time: "05:45 AM", label: "Walk / Run", desc: "Gradual stamina build" },
-                  { time: "08:15 AM", label: "Office Commute", desc: "1–2 PM Lunch + 10m walk" },
-                  { time: "11:02 AM", label: "SSC Batch at Desk", desc: "11 AM, 2–4 PM, 4:15 rec" },
-                  { time: "06:45 PM", label: "Mandir & Dinner", desc: "Free till 8:00 PM" },
-                  { time: "08:00 PM", label: "Fixed MERN (40m)", desc: "Core JS/React/Node/DB" },
-                  { time: "09:00 PM", label: "Stretch + Book", desc: "10m stretch, book, 10 PM sleep" },
+                  { time: "09:15 AM", label: "Office: Tech Only", desc: "React Prep / MERN + 30m GenAI" },
+                  { time: "01:00 PM", label: "Lunch + 10m Walk", desc: "Rest eyes (1–2 PM)" },
+                  { time: "06:45 PM", label: "Mandir & Dinner", desc: "Decompress till 7:45 PM" },
+                  { time: "07:45 PM", label: "1–2 SSC Lectures", desc: "Watch calmly @ 1.25–1.5x" },
+                  { time: "09:20 PM", label: "Stretch + Book", desc: "Atomic Habits + 10 PM sleep" },
                 ]
             ).map((step, idx) => (
               <div
